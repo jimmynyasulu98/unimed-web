@@ -35,7 +35,7 @@ const universities = [
   {
     abbr: "LUANAR",
     name: "Lilongwe University of Agriculture and Natural Resources",
-    logo: "/logos/Luanar.jpg"
+    logo: "/logos/Bunda.jpg"
   },
   {
     abbr: "MUBAS",
