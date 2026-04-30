@@ -32,8 +32,12 @@ const navItems = [
   "Downloads"
 ];
 
+const mediaItems = ["Announcements", "News", "Gallery"];
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -64,20 +68,42 @@ export function Navbar() {
         </Link>
         <nav className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (
-            <Link
-              className={`group inline-flex items-center gap-1 text-sm font-bold transition hover:text-brand-gold ${
-                item === "Home" ? "text-brand-gold" : "text-brand-ink"
-              }`}
-              href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
+            <div
               key={item}
+              className="relative"
+              onMouseEnter={item === "Media" ? () => setMediaDropdownOpen(true) : undefined}
+              onMouseLeave={item === "Media" ? () => setMediaDropdownOpen(false) : undefined}
             >
-              {item}
-              {item === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
-            </Link>
+              <Link
+                className={`group inline-flex items-center gap-1 text-sm font-bold transition hover:text-brand-gold ${
+                  item === "Home" ? "text-brand-gold" : "text-brand-ink"
+                }`}
+                href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
+              >
+                {item}
+                {item === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
+              </Link>
+              {item === "Media" && mediaDropdownOpen && (
+                <div className="absolute top-full mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5">
+                  <div className="py-1">
+                    {mediaItems.map((subItem) => (
+                      <Link
+                        key={subItem}
+                        href={`#${subItem.toLowerCase()}`}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setMediaDropdownOpen(false)}
+                      >
+                        {subItem}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           ))}
         </nav>
         <div className="hidden lg:block">
-          <Button variant="gold">My MSC Portal</Button>
+          <Button variant="gold">Login</Button>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -89,16 +115,45 @@ export function Navbar() {
             <DialogTitle className="sr-only">Mobile navigation</DialogTitle>
             <Logo />
             <div className="mt-8 grid gap-2">
-              {navItems.map((item) => (
-                <Link
-                  className="rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
-                  href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
-                  key={item}
-                  onClick={() => setOpen(false)}
-                >
-                  {item}
-                </Link>
-              ))}
+              {navItems.flatMap((item) => {
+                if (item === "Media") {
+                  return [
+                    <button
+                      key={item}
+                      className="flex items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
+                      onClick={() => setMediaOpen(!mediaOpen)}
+                    >
+                      {item}
+                      <ChevronDown className={`h-4 w-4 transition-transform ${mediaOpen ? "rotate-180" : ""}`} />
+                    </button>,
+                    ...(mediaOpen
+                      ? mediaItems.map((subItem) => (
+                          <Link
+                            key={subItem}
+                            className="ml-4 rounded-md px-3 py-2 text-sm font-bold text-brand-ink hover:bg-secondary"
+                            href={`#${subItem.toLowerCase()}`}
+                            onClick={() => {
+                              setOpen(false);
+                              setMediaOpen(false);
+                            }}
+                          >
+                            {subItem}
+                          </Link>
+                        ))
+                      : [])
+                  ];
+                }
+                return [
+                  <Link
+                    className="rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
+                    href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
+                    key={item}
+                    onClick={() => setOpen(false)}
+                  >
+                    {item}
+                  </Link>
+                ];
+              })}
             </div>
             <Button className="mt-6 w-full" variant="gold">
               My MSC Portal

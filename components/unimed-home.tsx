@@ -1,18 +1,20 @@
 import {
-  BadgeHelp,
-  Building2,
   CalendarDays,
-  CircleDollarSign,
   FileText,
   GraduationCap,
+  Mail,
   Megaphone,
   Network,
   ShieldCheck,
-  Stethoscope,
   Users,
   WalletCards
 } from "lucide-react";
 import Image from "next/image";
+import {
+  AccountsDepartmentIcon,
+  InformationDepartmentIcon,
+  MedicalDepartmentIcon
+} from "@/components/department-icons";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { MotionSection } from "@/components/motion-section";
 import {
@@ -61,21 +63,21 @@ const schemes = [
 
 const departments = [
   {
-    icon: Stethoscope,
+    icon: MedicalDepartmentIcon,
     title: "Medical",
     image:
       "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=80",
     text: "Oversees all medical operations including benefits, claims approvals and more."
   },
   {
-    icon: CircleDollarSign,
+    icon: AccountsDepartmentIcon,
     title: "Accounts",
     image:
       "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80",
     text: "Ensures smooth operation of the scheme through receivables and payables."
   },
   {
-    icon: Building2,
+    icon: InformationDepartmentIcon,
     title: "Information",
     image:
       "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
@@ -177,10 +179,12 @@ export function UnimedHome() {
               Director&apos;s Remark
             </h2>
             <p className="mt-5 max-w-3xl text-base leading-7 text-brand-ink">
-              We strive to be University of Malawi Medical Scheme (UNIMED),
-              committed to make the UNIMA community healthier together through
-              our quality cover and financial stability, employing ICT driven
-              systems, for timely and efficient service delivery.
+              Welcome to the University of Malawi Medical Scheme (UNIMED). 
+              Our commitment is to provide accessible, affordable and quality
+              healthcare services to all our members. We continue to strengthen
+              our service delivery, expand our provider network and innovate for 
+              the wellbeing of our members. Thank you for being part of the 
+              UNIMED family.
             </p>
             <p className="mt-5 font-black">Mrs Leah Kacelenga</p>
             <p className="font-semibold text-muted-foreground">Director</p>
@@ -198,8 +202,8 @@ export function UnimedHome() {
         <h2 className="section-title">Departments</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {departments.map((department) => (
-            <Card className="overflow-hidden shadow-none" key={department.title}>
-              <div className="relative h-44">
+            <Card className="relative overflow-hidden shadow-none" key={department.title}>
+              <div className="relative z-0 h-44">
                 <Image
                   alt=""
                   className="object-cover"
@@ -208,8 +212,8 @@ export function UnimedHome() {
                   src={department.image}
                 />
               </div>
-              <CardContent>
-                <div className="-mt-12 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-brand-blue text-white shadow-lg">
+              <CardContent className="relative z-10 p-6 pt-0">
+                <div className="relative z-20 -mt-7 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-brand-blue text-white shadow-lg">
                   <department.icon className="h-8 w-8" />
                 </div>
                 <h3 className="mt-4 text-xl font-black uppercase">
@@ -219,7 +223,8 @@ export function UnimedHome() {
                   {department.text}
                 </p>
                 <div className="mt-5 h-px bg-brand-gold" />
-                <p className="mt-4 text-xs font-bold text-brand-blue">
+                <p className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-brand-blue">
+                  <Mail className="h-4 w-4" />
                   {department.title.toLowerCase()}-unimed@unima.ac.mw
                 </p>
               </CardContent>
