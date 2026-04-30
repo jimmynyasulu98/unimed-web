@@ -27,10 +27,26 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
 const universities = [
-  ["UNIMA", "University of Malawi"],
-  ["LUANAR", "Lilongwe University of Agriculture and Natural Resources"],
-  ["MUBAS", "Malawi University of Business and Applied Sciences"],
-  ["KUHeS", "Kamuzu University of Health Sciences"]
+  {
+    abbr: "UNIMA",
+    name: "University of Malawi",
+    logo: "/new_UnimaLogo.png"
+  },
+  {
+    abbr: "LUANAR",
+    name: "Lilongwe University of Agriculture and Natural Resources",
+    logo: "/logos/luanar.jpg"
+  },
+  {
+    abbr: "MUBAS",
+    name: "Malawi University of Business and Applied Sciences",
+    logo: "/logos/mubas.jpg"
+  },
+  {
+    abbr: "KUHeS",
+    name: "Kamuzu University of Health Sciences",
+    logo: "/logos/kuhes.jpg"
+  }
 ];
 
 const schemes = [
@@ -118,13 +134,22 @@ export function UnimedHome() {
       <MotionSection className="container py-10" delay={0.05}>
         <h2 className="section-title">Member Universities</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-4">
-          {universities.map(([abbr, name]) => (
+          {universities.map(({ abbr, name, logo }) => (
             <div
               className="border-border/80 text-center md:border-r md:last:border-r-0"
               key={abbr}
             >
-              <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-brand-gold/25 bg-secondary text-brand-blue">
-                <ShieldCheck className="h-12 w-12" />
+              <div className="relative mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-brand-gold/25">
+                {logo ? (
+                  <Image
+                    alt={`${abbr} logo`}
+                    src={logo}
+                    fill
+                    className="object-contain"
+                  />
+                ) : (
+                  <ShieldCheck className="h-12 w-12" />
+                )}
               </div>
               <h3 className="mt-4 text-lg font-black text-brand-blue">{abbr}</h3>
               <p className="mx-auto mt-1 max-w-[210px] text-sm leading-5 text-brand-ink">
