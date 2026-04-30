@@ -66,7 +66,7 @@ export function Navbar() {
         <Link href="/" aria-label="UNIMED home">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-7 md:flex">
           {navItems.map((item) => (
             <div
               key={item}
@@ -84,7 +84,11 @@ export function Navbar() {
                 {item === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
               </Link>
               {item === "Media" && mediaDropdownOpen && (
-                <div className="absolute top-full mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5">
+                <div
+                  className="absolute top-full mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5"
+                  onMouseEnter={() => setMediaDropdownOpen(true)}
+                  onMouseLeave={() => setMediaDropdownOpen(false)}
+                >
                   <div className="py-1">
                     {mediaItems.map((subItem) => (
                       <Link
@@ -102,12 +106,12 @@ export function Navbar() {
             </div>
           ))}
         </nav>
-        <div className="hidden lg:block">
-          <Button variant="gold">Login</Button>
+        <div className="hidden sm:block">
+          <Button variant="gold">My MSC Portal</Button>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button aria-label="Open menu" className="lg:hidden" size="icon">
+            <Button aria-label="Open menu" className="md:hidden" size="icon">
               <Menu className="h-5 w-5" />
             </Button>
           </DialogTrigger>
