@@ -81,22 +81,19 @@ const departments = [
   {
     icon: MedicalDepartmentIcon,
     title: "Medical",
-    image:
-      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=80",
+    image: "/med.jpg",
     text: "Oversees all medical operations including benefits, claims approvals and more."
   },
   {
     icon: AccountsDepartmentIcon,
     title: "Accounts",
-    image:
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=80",
+    image: "/financial-accounting-1.webp",
     text: "Ensures smooth operation of the scheme through receivables and payables."
   },
   {
     icon: InformationDepartmentIcon,
     title: "Information",
-    image:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=80",
+    image: "/ICT.jpg",
     text: "Handles ICT related tasks including registrations, amendments and renewals."
   }
 ];
@@ -230,7 +227,7 @@ export function UnimedHome() {
             <Card className="relative overflow-hidden shadow-none" key={department.title}>
               <div className="relative z-0 h-44">
                 <Image
-                  alt=""
+                  alt={`${department.title} department image`}
                   className="object-cover"
                   fill
                   sizes="(min-width: 768px) 33vw, 100vw"
