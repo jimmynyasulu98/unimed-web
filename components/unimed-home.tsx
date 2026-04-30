@@ -35,7 +35,7 @@ const universities = [
   {
     abbr: "LUANAR",
     name: "Lilongwe University of Agriculture and Natural Resources",
-    logo: "/logos/luanar.jpg"
+    logo: "/logos/Luanar.jpg"
   },
   {
     abbr: "MUBAS",
@@ -117,11 +117,43 @@ const announcements = [
 ];
 
 const faqs = [
-  "How do I register for UNIMED?",
-  "Where do I access medical services?",
-  "How can I access medical services?",
-  "How do I get or replace new glasses?",
-  "How do I replace my lost card?"
+  {
+    title: "How do I register for UNIMED?",
+    content: [
+      "To register, fill in the appropriate (Staff or Student) membership registration form which can be obtained from the downloads section or our offices.",
+      "For all staff members, you are required to attach two color passport-size photographs with a white background for you, and each dependent in cases of staff members, to the registration forms. Please clearly indicate the name of the person at the back of each photograph.",
+      "For Students, the UNIMED team visits Universities during the first semester of the academic year for registrations. All students who miss registration can visit our offices with a student identification card."
+    ]
+  },
+  {
+    title: "Where do I access medical services?",
+    content: [
+      "Visit an authorized Service Provider: Depending on your cover, you can visit any Service Provider of your choice. The list of all authorized service providers can be found on the Service Providers page.",
+      "You will be required to produce your UNIMED membership Identification card for verification."
+    ]
+  },
+  {
+    title: "How can I access medical services?",
+    content: [
+      "Access treatment: You will be requested to complete the UNIMED claims forms which are already placed at the hospitals. Please ensure that you have included all information on the claim form: all names and relationships, dates, membership number, cover and University.",
+      "Please sign the Claim forms after they have indicated all the items and total cost of treatment. Before signing, please verify that you have received all the medication indicated on the claim form.",
+      "The claim forms are in triplicate and you are supposed to collect and keep the blue copy for your records. The hospital will send your bill to UNIMED for settlement. Don’t leave the hospital without knowing how much they have charged you for the medication and procedures."
+    ]
+  },
+  {
+    title: "How do I get or replace new glasses?",
+    content: [
+      "Visit any approved optical service provider for eye test and quotations of glasses.",
+      "Bring the quotation to UNIMED medical office for approval. The approved quotation can therefore be used to get eyeglasses."
+    ]
+  },
+  {
+    title: "How do I replace my lost card?",
+    content: [
+      "Fill in the Card replacement form which can be downloaded from the Downloads page.",
+      "You are required to attach a bank receipt of the amount specified on the form to be processed. Payment details are specified on the form."
+    ]
+  }
 ];
 
 export function UnimedHome() {
@@ -295,13 +327,16 @@ export function UnimedHome() {
         <h2 className="section-title">FAQs</h2>
         <Card className="mt-6 shadow-none">
           <CardContent className="p-0">
-            <Accordion type="single" collapsible>
+            <Accordion type="single" collapsible defaultValue="item-0">
               {faqs.map((faq, index) => (
-                <AccordionItem className="px-5" value={`item-${index}`} key={faq}>
-                  <AccordionTrigger>{faq}</AccordionTrigger>
+                <AccordionItem className="px-5" value={`item-${index}`} key={faq.title}>
+                  <AccordionTrigger>{faq.title}</AccordionTrigger>
                   <AccordionContent>
-                    Please contact UNIMED support with your membership details,
-                    and the team will guide you through the relevant steps.
+                    {faq.content.map((paragraph, paragraphIndex) => (
+                      <p className="mt-2 text-sm leading-6 text-brand-ink" key={paragraphIndex}>
+                        {paragraph}
+                      </p>
+                    ))}
                   </AccordionContent>
                 </AccordionItem>
               ))}
