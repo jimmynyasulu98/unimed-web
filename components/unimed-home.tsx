@@ -206,7 +206,7 @@ export function UnimedHome() {
                 <p className="mt-4 flex-1 text-sm leading-6 text-brand-ink">
                   {scheme.text}
                 </p>
-                <Button className="mt-5 px-0" variant="link">
+                <Button className="mt-5 px-0" variant="link" aria-label={`Read more about ${scheme.title}`}>
                   Read More →
                 </Button>
               </CardContent>
@@ -242,7 +242,7 @@ export function UnimedHome() {
             </p>
             <p className="mt-5 font-black">Mrs Leah Kacelenga</p>
             <p className="font-semibold text-muted-foreground">Director</p>
-            <Button className="mt-5 w-fit" size="sm" variant="gold">
+            <Button className="mt-5 w-fit" size="sm" variant="gold" aria-label="Read more about the director's remark">
               Read More
             </Button>
           </div>
@@ -314,7 +314,7 @@ export function UnimedHome() {
                   Find the attached document for your attention and more
                   details.
                 </p>
-                <Button className="mt-5 px-0" variant="link">
+                <Button className="mt-5 px-0" variant="link" aria-label={`Read more about ${announcement.title}`}>
                   Read More →
                 </Button>
               </CardContent>

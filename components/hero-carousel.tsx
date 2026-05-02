@@ -97,7 +97,7 @@ export function HeroCarousel() {
           transition={{ duration: 0.85, ease: "easeInOut" }}
         >
           <Image
-            alt=""
+            alt={`${slide.title} - ${slide.caption}`}
             className="object-cover"
             fill
             priority
