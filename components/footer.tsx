@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   ArrowUp,
   Download,
   Facebook,
@@ -13,18 +14,25 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 
-const quickLinks = ["About", "Schemes", "Service Providers", "Media", "Vacancies", "Contact"];
+const quickLinks = [
+  { label: "About", href: "/about" },
+  { label: "Schemes", href: "/#schemes" },
+  { label: "Service Providers", href: "/#service-providers" },
+  { label: "Media", href: "/#media" },
+  { label: "Vacancies", href: "/#vacancies" },
+  { label: "Contact", href: "/#contact" }
+];
 const downloads = [
-  "Member Registration Form",
-  "Dependent Registration Form",
-  "Claims Declaration Form",
-  "Table & Limits",
-  "Membership Brochure (UNIMED)"
+  { label: "Member Registration Form", href: "/#downloads" },
+  { label: "Dependent Registration Form", href: "/#downloads" },
+  { label: "Claims Declaration Form", href: "/#downloads" },
+  { label: "Table & Limits", href: "/#downloads" },
+  { label: "Membership Brochure (UNIMED)", href: "/#downloads" }
 ];
 
 export function Footer() {
   return (
-    <footer className="bg-brand-navy text-white">
+    <footer id="contact" className="bg-brand-navy text-white">
       <div className="border-b border-white/10 bg-brand-blue/40">
         <div className="container flex flex-col gap-5 py-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
@@ -39,7 +47,9 @@ export function Footer() {
               </p>
             </div>
           </div>
-          <Button variant="gold">Contact Us</Button>
+          <Button asChild variant="gold">
+            <Link href="/#contact">Contact Us</Link>
+          </Button>
         </div>
       </div>
       <div className="container grid gap-10 py-10 md:grid-cols-[1.25fr_0.75fr_1fr_1fr]">
@@ -98,7 +108,7 @@ function FooterList({
   download
 }: {
   title: string;
-  items: string[];
+  items: { label: string; href: string }[];
   download?: boolean;
 }) {
   return (
@@ -106,14 +116,14 @@ function FooterList({
       <h3 className="text-sm font-black uppercase">{title}</h3>
       <ul className="mt-5 grid gap-3 text-sm text-white/75">
         {items.map((item) => (
-          <li key={item}>
-            <Link className="inline-flex items-center gap-2 hover:text-white" href="#">
+          <li key={item.label}>
+            <Link className="inline-flex items-center gap-2 hover:text-white" href={item.href}>
               {download ? (
                 <Download className="h-3.5 w-3.5 text-brand-gold" />
               ) : (
-                <span className="text-brand-gold">→</span>
+                <ArrowRight className="h-3.5 w-3.5 text-brand-gold" />
               )}
-              {item}
+              {item.label}
             </Link>
           </li>
         ))}

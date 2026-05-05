@@ -11,6 +11,7 @@ import {
   Twitter
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,19 +23,21 @@ import {
 import { Logo } from "@/components/logo";
 
 const navItems = [
-  "Home",
-  "About",
-  "Schemes",
-  "Service Providers",
-  "Media",
-  "Vacancies",
-  "Contact",
-  "Downloads"
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Schemes", href: "/#schemes" },
+  { label: "Service Providers", href: "/#service-providers" },
+  { label: "Media", href: "/#media" },
+  { label: "Vacancies", href: "/#vacancies" },
+  { label: "Contact", href: "/#contact" },
+  { label: "Downloads", href: "/#downloads" }
 ];
 
 const mediaItems = ["Announcements", "News", "Gallery"];
+const portalHref = "#";
 
 export function Navbar() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
@@ -69,21 +72,21 @@ export function Navbar() {
         <nav className="hidden items-center gap-7 md:flex">
           {navItems.map((item) => (
             <div
-              key={item}
+              key={item.label}
               className="relative"
-              onMouseEnter={item === "Media" ? () => setMediaDropdownOpen(true) : undefined}
-              onMouseLeave={item === "Media" ? () => setMediaDropdownOpen(false) : undefined}
+              onMouseEnter={item.label === "Media" ? () => setMediaDropdownOpen(true) : undefined}
+              onMouseLeave={item.label === "Media" ? () => setMediaDropdownOpen(false) : undefined}
             >
               <Link
                 className={`group inline-flex items-center gap-1 text-sm font-bold transition hover:text-brand-gold ${
-                  item === "Home" ? "text-brand-gold" : "text-brand-ink"
+                  pathname === item.href ? "text-brand-gold" : "text-brand-ink"
                 }`}
-                href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
+                href={item.href}
               >
-                {item}
-                {item === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
+                {item.label}
+                {item.label === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
               </Link>
-              {item === "Media" && mediaDropdownOpen && (
+              {item.label === "Media" && mediaDropdownOpen && (
                 <div
                   className="absolute top-full mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5"
                   onMouseEnter={() => setMediaDropdownOpen(true)}
@@ -107,7 +110,15 @@ export function Navbar() {
           ))}
         </nav>
         <div className="hidden sm:block">
-          <Button variant="gold">My MSC Portal</Button>
+          <Button asChild variant="gold">
+            <Link
+              href={portalHref}
+              aria-label="Portal link to UNIMED-MIS"
+              title="UNIMED-MIS portal link will be updated once deployed"
+            >
+              Portal
+            </Link>
+          </Button>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -120,14 +131,14 @@ export function Navbar() {
             <Logo />
             <div className="mt-8 grid gap-2">
               {navItems.flatMap((item) => {
-                if (item === "Media") {
+                if (item.label === "Media") {
                   return [
                     <button
-                      key={item}
+                      key={item.label}
                       className="flex items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
                       onClick={() => setMediaOpen(!mediaOpen)}
                     >
-                      {item}
+                      {item.label}
                       <ChevronDown className={`h-4 w-4 transition-transform ${mediaOpen ? "rotate-180" : ""}`} />
                     </button>,
                     ...(mediaOpen
@@ -150,17 +161,24 @@ export function Navbar() {
                 return [
                   <Link
                     className="rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
-                    href={item === "Home" ? "/" : `#${item.toLowerCase().replaceAll(" ", "-")}`}
-                    key={item}
+                    href={item.href}
+                    key={item.label}
                     onClick={() => setOpen(false)}
                   >
-                    {item}
+                    {item.label}
                   </Link>
                 ];
               })}
             </div>
-            <Button className="mt-6 w-full" variant="gold">
-              My MSC Portal
+            <Button asChild className="mt-6 w-full" variant="gold">
+              <Link
+                href={portalHref}
+                aria-label="Portal link to UNIMED-MIS"
+                title="UNIMED-MIS portal link will be updated once deployed"
+                onClick={() => setOpen(false)}
+              >
+                Portal
+              </Link>
             </Button>
           </DialogContent>
         </Dialog>

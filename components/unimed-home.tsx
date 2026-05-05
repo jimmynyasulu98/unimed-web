@@ -215,7 +215,7 @@ export function UnimedHome() {
         </div>
       </MotionSection>
 
-      <MotionSection className="container py-5">
+      <MotionSection className="container py-5" id="media">
         <div className="grid overflow-hidden rounded-md bg-secondary md:grid-cols-[280px_1fr_220px]">
           <div className="flex items-center justify-center p-8">
             <div className="relative h-56 w-56 overflow-hidden rounded-full border-8 border-white shadow-soft">
