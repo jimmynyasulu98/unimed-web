@@ -29,9 +29,9 @@ const navItems = [
   { label: "Schemes", href: "/schemes" },
   { label: "Service Providers", href: "/service-providers" },
   { label: "Media", href: "/announcements" },
-  { label: "Vacancies", href: "/#vacancies" },
-  { label: "Contact", href: "/#contact" },
-  { label: "Downloads", href: "/#downloads" }
+  { label: "Vacancies", href: "/vacancies" },
+  { label: "Contact", href: "/contact" },
+  { label: "Downloads", href: "/downloads" }
 ];
 
 const mediaItems = [

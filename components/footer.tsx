@@ -18,16 +18,17 @@ const quickLinks = [
   { label: "About", href: "/about" },
   { label: "Schemes", href: "/schemes" },
   { label: "Service Providers", href: "/service-providers" },
-  { label: "Media", href: "/#media" },
-  { label: "Vacancies", href: "/#vacancies" },
-  { label: "Contact", href: "/#contact" }
+  { label: "Media", href: "/announcements" },
+  { label: "Vacancies", href: "/vacancies" },
+  { label: "Contact", href: "/contact" }
 ];
 const downloads = [
-  { label: "Member Registration Form", href: "/#downloads" },
-  { label: "Dependent Registration Form", href: "/#downloads" },
-  { label: "Claims Declaration Form", href: "/#downloads" },
-  { label: "Table & Limits", href: "/#downloads" },
-  { label: "Membership Brochure (UNIMED)", href: "/#downloads" }
+  { label: "Member Guides", href: "/downloads" },
+  { label: "Claim Forms", href: "/downloads" },
+  { label: "Provider Lists", href: "/downloads" },
+  { label: "Annual Reports", href: "/downloads" },
+  { label: "Policies", href: "/downloads" },
+  { label: "Newsletters", href: "/downloads" }
 ];
 
 export function Footer() {
@@ -48,7 +49,7 @@ export function Footer() {
             </div>
           </div>
           <Button asChild variant="gold">
-            <Link href="/#contact">Contact Us</Link>
+            <Link href="/contact">Contact Us</Link>
           </Button>
         </div>
       </div>
