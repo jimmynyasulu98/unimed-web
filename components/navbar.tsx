@@ -28,16 +28,16 @@ const navItems = [
   { label: "About", href: "/about" },
   { label: "Schemes", href: "/schemes" },
   { label: "Service Providers", href: "/service-providers" },
-  { label: "Media", href: "/#media" },
+  { label: "Media", href: "/announcements" },
   { label: "Vacancies", href: "/#vacancies" },
   { label: "Contact", href: "/#contact" },
   { label: "Downloads", href: "/#downloads" }
 ];
 
 const mediaItems = [
-  { label: "Announcements", href: "/#media" },
+  { label: "Announcements", href: "/announcements" },
   { label: "News", href: "/#media" },
-  { label: "Gallery", href: "/#media" }
+  { label: "Gallery", href: "/gallery" }
 ];
 
 export function Navbar() {
@@ -45,6 +45,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
+  const mediaActive = mediaItems.some((item) => pathname === item.href);
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -83,7 +84,10 @@ export function Navbar() {
             >
               <Link
                 className={`group inline-flex items-center gap-1 text-sm font-bold transition hover:text-brand-gold ${
-                  pathname === item.href ? "text-brand-gold" : "text-brand-ink"
+                  pathname === item.href ||
+                  (item.label === "Media" && mediaActive)
+                    ? "text-brand-gold"
+                    : "text-brand-ink"
                 }`}
                 href={item.href}
               >
@@ -92,16 +96,20 @@ export function Navbar() {
               </Link>
               {item.label === "Media" && mediaDropdownOpen && (
                 <div
-                  className="absolute top-full mt-2 w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5"
+                  className="absolute left-0 top-full w-48 pt-3"
                   onMouseEnter={() => setMediaDropdownOpen(true)}
                   onMouseLeave={() => setMediaDropdownOpen(false)}
                 >
-                  <div className="py-1">
+                  <div className="rounded-md bg-white p-1 shadow-lg ring-1 ring-black/5">
                     {mediaItems.map((subItem) => (
                       <Link
                         key={subItem.label}
                         href={subItem.href}
-                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        className={`block rounded px-4 py-3 text-sm font-bold ${
+                          pathname === subItem.href
+                            ? "bg-secondary text-brand-blue"
+                            : "text-brand-ink hover:bg-secondary"
+                        }`}
                         onClick={() => setMediaDropdownOpen(false)}
                       >
                         {subItem.label}
