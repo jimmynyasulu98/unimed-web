@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum ProviderRegion {
+  SOUTHERN @map("Southern Region")
+  CENTRAL  @map("Central Region")
+  NORTHERN @map("Northern Region")
+}
+
+enum ProviderCover {
+  FULL        @map("100%")
+  EIGHTY_FIVE @map("85%")
+  LIMIT       @map("Limit")
+}
+
+enum ProviderService {
+  HOSPITAL
+  OPTICAL
+  DENTAL
+  PHARMACY
+  DIAGNOSTICS
+}
+
+enum DownloadCategory {
+  MEMBER_GUIDES  @map("Member Guides")
+  REGISTRATION   @map("Registration")
+  CLAIMS         @map("Claims")
+  PROVIDER_LISTS @map("Provider Lists")
+  REPORTS        @map("Reports")
+  POLICIES       @map("Policies")
+  NEWSLETTERS    @map("Newsletters")
+}
+
+enum AnnouncementCategory {
+  NOTICES           @map("Notices")
+  SERVICE_PROVIDERS @map("Service Providers")
+  MEMBER_UPDATES    @map("Member Updates")
+  DOWNLOADS         @map("Downloads")
+}
+
+enum EventCategory {
+  MEMBER_SERVICES     @map("Member Services")
+  STUDENT_COVER       @map("Student Cover")
+  RETIREES            @map("Retirees")
+  EVENTS              @map("Events")
+  OFFICE              @map("Office")
+  SCHEME_ACTIVITIES   @map("Scheme Activities")
+  UNIVERSITY_OUTREACH @map("University Outreach")
+}
+
+enum VacancyStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+model User {
+  id              String     @id @default(uuid())
+  name            String?
+  email           String     @unique
+  passwordHash    String     @map("password_hash")
+  role            UserRole   @default(USER)
+  status          UserStatus @default(ACTIVE)
+  emailVerifiedAt DateTime?  @map("email_verified_at")
+  lastLoginAt     DateTime?  @map("last_login_at")
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+  sessions        Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String        @id @default(uuid())
+  userId     String        @map("user_id")
+  tokenHash  String        @unique @map("token_hash")
+  ipAddress  String?       @map("ip_address")
+  userAgent  String?       @map("user_agent")
+  status     SessionStatus @default(ACTIVE)
+  expiresAt  DateTime      @map("expires_at")
+  revokedAt  DateTime?     @map("revoked_at")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model University {
+  id             String            @id @default(uuid())
+  name           String
+  abbreviation   String            @unique
+  slug           String            @unique
+  location       String?
+  websiteUrl     String?           @map("website_url")
+  logoUrl        String?           @map("logo_url")
+  description    String?
+  active         Boolean           @default(true)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  coverLinks     UniversityCover[]
+
+  @@map("universities")
+}
+
+model Cover {
+  id          String            @id @default(uuid())
+  title       String
+  slug        String            @unique
+  audience    String
+  description String
+  benefits    String[]          @default([])
+  exclusions  String[]          @default([])
+  sortOrder   Int               @default(0) @map("sort_order")
+  published   Boolean           @default(true)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  universities UniversityCover[]
+
+  @@index([published, sortOrder])
+  @@map("covers")
+}
+
+model UniversityCover {
+  universityId String     @map("university_id")
+  coverId      String     @map("cover_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  cover        Cover      @relation(fields: [coverId], references: [id], onDelete: Cascade)
+
+  @@id([universityId, coverId])
+  @@map("university_covers")
+}
+
+model Announcement {
+  id          String               @id @default(uuid())
+  title       String
+  slug        String               @unique
+  category    AnnouncementCategory
+  excerpt     String
+  content     String?
+  imageUrl    String?              @map("image_url")
+  documentUrl String?              @map("document_url")
+  featured    Boolean              @default(false)
+  published   Boolean              @default(true)
+  publishedAt DateTime             @map("published_at")
+  createdAt   DateTime             @default(now()) @map("created_at")
+  updatedAt   DateTime             @updatedAt @map("updated_at")
+
+  @@index([published, publishedAt])
+  @@index([category])
+  @@map("announcements")
+}
+
+model Event {
+  id          String        @id @default(uuid())
+  title       String
+  slug        String        @unique
+  category    EventCategory
+  description String?
+  imageUrl    String?       @map("image_url")
+  altText     String?       @map("alt_text")
+  location    String?
+  startsAt    DateTime      @map("starts_at")
+  endsAt      DateTime?     @map("ends_at")
+  featured    Boolean       @default(false)
+  published   Boolean       @default(true)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([published, startsAt])
+  @@index([category])
+  @@map("events")
+}
+
+model Vacancy {
+  id             String        @id @default(uuid())
+  title          String
+  slug           String        @unique
+  summary        String
+  description    String?
+  department     String?
+  location       String?
+  employmentType String?       @map("employment_type")
+  applicationUrl String?       @map("application_url")
+  documentUrl    String?       @map("document_url")
+  closingDate    DateTime?     @map("closing_date")
+  status         VacancyStatus @default(DRAFT)
+  publishedAt    DateTime?     @map("published_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, publishedAt])
+  @@map("vacancies")
+}
+
+model ServiceProvider {
+  id                            String            @id @default(uuid())
+  name                          String
+  slug                          String
+  region                        ProviderRegion
+  district                      String
+  cover                         ProviderCover
+  services                      String
+  serviceTypes                  ProviderService[] @map("service_types")
+  ownership                     String
+  acceptsCompZikomoCompEx       Boolean           @map("accepts_comp_zikomo_comp_ex")
+  acceptsStandardAbaleStandardEx Boolean          @map("accepts_standard_abale_standard_ex")
+  acceptsStudent                Boolean           @map("accepts_student")
+  published                     Boolean           @default(true)
+  createdAt                     DateTime          @default(now()) @map("created_at")
+  updatedAt                     DateTime          @updatedAt @map("updated_at")
+
+  @@unique([slug, region, district])
+  @@index([region, cover])
+  @@index([published])
+  @@map("service_providers")
+}
+
+model Download {
+  id          String           @id @default(uuid())
+  title       String
+  slug        String           @unique
+  description String
+  category    DownloadCategory
+  fileType    String           @default("PDF") @map("file_type")
+  href        String
+  sortOrder   Int              @default(0) @map("sort_order")
+  published   Boolean          @default(true)
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+
+  @@index([published, sortOrder])
+  @@index([category])
+  @@map("downloads")
+}
