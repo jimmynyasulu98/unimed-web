@@ -16,7 +16,7 @@ import { Logo } from "@/components/logo";
 
 const quickLinks = [
   { label: "About", href: "/about" },
-  { label: "Schemes", href: "/#schemes" },
+  { label: "Schemes", href: "/schemes" },
   { label: "Service Providers", href: "/#service-providers" },
   { label: "Media", href: "/#media" },
   { label: "Vacancies", href: "/#vacancies" },
@@ -88,7 +88,7 @@ export function Footer() {
       </div>
       <div className="bg-brand-blue">
         <div className="container flex items-center justify-between py-4 text-xs text-white/80">
-          <p>© 2026 University Of Malawi Medical Scheme</p>
+          <p>(c) 2026 University Of Malawi Medical Scheme</p>
           <Link
             className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gold text-white"
             href="#"

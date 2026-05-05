@@ -206,8 +206,8 @@ export function UnimedHome() {
                 <p className="mt-4 flex-1 text-sm leading-6 text-brand-ink">
                   {scheme.text}
                 </p>
-                <Button className="mt-5 px-0" variant="link" aria-label={`Read more about ${scheme.title}`}>
-                  Read More →
+                <Button asChild className="mt-5 px-0" variant="link" aria-label={`Read more about ${scheme.title}`}>
+                  <a href="/schemes">Read More -&gt;</a>
                 </Button>
               </CardContent>
             </Card>
@@ -215,7 +215,7 @@ export function UnimedHome() {
         </div>
       </MotionSection>
 
-      <MotionSection className="container py-5" id="media">
+      <MotionSection className="container py-5">
         <div className="grid overflow-hidden rounded-md bg-secondary md:grid-cols-[280px_1fr_220px]">
           <div className="flex items-center justify-center p-8">
             <div className="relative h-56 w-56 overflow-hidden rounded-full border-8 border-white shadow-soft">
@@ -252,7 +252,7 @@ export function UnimedHome() {
         </div>
       </MotionSection>
 
-      <MotionSection className="container py-5">
+      <MotionSection className="container py-5" id="media">
         <h2 className="section-title">Departments</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {departments.map((department) => (

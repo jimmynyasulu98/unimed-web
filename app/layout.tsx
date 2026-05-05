@@ -3,22 +3,24 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
+import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "UNIMED | University of Malawi Medical Scheme",
+  metadataBase: new URL(siteConfig.siteUrl),
+  title: `${siteConfig.name} | ${siteConfig.fullName}`,
   description: "UNIMED provides comprehensive healthcare services to staff, students, and dependents across University of Malawi member institutions including UNIMA, LUANAR, MUBAS, and KUHeS. Access medical schemes, departments, and support.",
   keywords: ["UNIMED", "University of Malawi", "medical scheme", "healthcare", "UNIMA", "LUANAR", "MUBAS", "KUHeS", "student health", "staff benefits"],
-  authors: [{ name: "UNIMED" }],
+  authors: [{ name: siteConfig.name }],
   openGraph: {
-    title: "UNIMED | University of Malawi Medical Scheme",
+    title: `${siteConfig.name} | ${siteConfig.fullName}`,
     description: "Comprehensive healthcare for the UNIMA community. Covering staff, students, and dependents across member universities.",
-    url: "https://unimed.unima.ac.mw",
-    siteName: "UNIMED",
+    url: siteConfig.siteUrl,
+    siteName: siteConfig.name,
     images: [
       {
-        url: "/new_UnimaLogo.png",
+        url: siteConfig.logoPath,
         width: 800,
         height: 600,
         alt: "UNIMED Logo"
@@ -29,9 +31,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "UNIMED | University of Malawi Medical Scheme",
+    title: `${siteConfig.name} | ${siteConfig.fullName}`,
     description: "Comprehensive healthcare for the UNIMA community.",
-    images: ["/new_UnimaLogo.png"]
+    images: [siteConfig.logoPath]
   }
 };
 
@@ -49,20 +51,20 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
-              "name": "UNIMED",
-              "alternateName": "University of Malawi Medical Scheme",
-              "url": "https://unimed.unima.ac.mw",
-              "logo": "https://unimed.unima.ac.mw/new_UnimaLogo.png",
+              "name": siteConfig.name,
+              "alternateName": siteConfig.fullName,
+              "url": siteConfig.siteUrl,
+              "logo": absoluteUrl(siteConfig.logoPath),
               "description": "UNIMED provides comprehensive healthcare services to staff, students, and dependents across University of Malawi member institutions.",
               "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+265-11-624-666",
                 "contactType": "customer service",
-                "email": "unimed@unima.mw"
+                "email": siteConfig.email
               },
               "sameAs": [
-                "https://www.facebook.com/unimed.malawi",
-                "https://twitter.com/unimed_malawi"
+                siteConfig.socialLinks.facebook,
+                siteConfig.socialLinks.twitter
               ]
             })
           }}

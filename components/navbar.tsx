@@ -21,11 +21,12 @@ import {
   DialogTrigger
 } from "@/components/ui/dialog";
 import { Logo } from "@/components/logo";
+import { siteConfig } from "@/lib/site-config";
 
 const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
-  { label: "Schemes", href: "/#schemes" },
+  { label: "Schemes", href: "/schemes" },
   { label: "Service Providers", href: "/#service-providers" },
   { label: "Media", href: "/#media" },
   { label: "Vacancies", href: "/#vacancies" },
@@ -33,8 +34,11 @@ const navItems = [
   { label: "Downloads", href: "/#downloads" }
 ];
 
-const mediaItems = ["Announcements", "News", "Gallery"];
-const portalHref = "#";
+const mediaItems = [
+  { label: "Announcements", href: "/#media" },
+  { label: "News", href: "/#media" },
+  { label: "Gallery", href: "/#media" }
+];
 
 export function Navbar() {
   const pathname = usePathname();
@@ -95,12 +99,12 @@ export function Navbar() {
                   <div className="py-1">
                     {mediaItems.map((subItem) => (
                       <Link
-                        key={subItem}
-                        href={`#${subItem.toLowerCase()}`}
+                        key={subItem.label}
+                        href={subItem.href}
                         className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                         onClick={() => setMediaDropdownOpen(false)}
                       >
-                        {subItem}
+                        {subItem.label}
                       </Link>
                     ))}
                   </div>
@@ -112,7 +116,7 @@ export function Navbar() {
         <div className="hidden sm:block">
           <Button asChild variant="gold">
             <Link
-              href={portalHref}
+              href={siteConfig.portalUrl}
               aria-label="Portal link to UNIMED-MIS"
               title="UNIMED-MIS portal link will be updated once deployed"
             >
@@ -144,15 +148,15 @@ export function Navbar() {
                     ...(mediaOpen
                       ? mediaItems.map((subItem) => (
                           <Link
-                            key={subItem}
+                            key={subItem.label}
                             className="ml-4 rounded-md px-3 py-2 text-sm font-bold text-brand-ink hover:bg-secondary"
-                            href={`#${subItem.toLowerCase()}`}
+                            href={subItem.href}
                             onClick={() => {
                               setOpen(false);
                               setMediaOpen(false);
                             }}
                           >
-                            {subItem}
+                            {subItem.label}
                           </Link>
                         ))
                       : [])
@@ -172,7 +176,7 @@ export function Navbar() {
             </div>
             <Button asChild className="mt-6 w-full" variant="gold">
               <Link
-                href={portalHref}
+                href={siteConfig.portalUrl}
                 aria-label="Portal link to UNIMED-MIS"
                 title="UNIMED-MIS portal link will be updated once deployed"
                 onClick={() => setOpen(false)}

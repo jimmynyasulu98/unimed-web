@@ -20,11 +20,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "About UNIMED | University of Malawi Medical Scheme",
   description:
-    "Learn about UNIMED, its mission, member benefits, leadership roles, and core values."
+    "Learn about UNIMED, its mission, member benefits, leadership roles, and core values.",
+  alternates: {
+    canonical: "/about"
+  },
+  openGraph: {
+    title: "About UNIMED | University of Malawi Medical Scheme",
+    description:
+      "Learn about UNIMED, its mission, member benefits, leadership roles, and core values.",
+    url: "/about",
+    siteName: siteConfig.name,
+    images: [siteConfig.logoPath],
+    type: "website"
+  }
 };
 
 const overview = [
