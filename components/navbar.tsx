@@ -27,7 +27,7 @@ const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Schemes", href: "/schemes" },
-  { label: "Service Providers", href: "/#service-providers" },
+  { label: "Service Providers", href: "/service-providers" },
   { label: "Media", href: "/#media" },
   { label: "Vacancies", href: "/#vacancies" },
   { label: "Contact", href: "/#contact" },
