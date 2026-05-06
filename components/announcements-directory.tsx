@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { MediaFilterButton } from "@/components/media-filter-button";
 import {
   announcementItems,
+  type AnnouncementItem,
   type AnnouncementCategory
 } from "@/lib/media-data";
 
@@ -19,7 +20,11 @@ const categories: Array<AnnouncementCategory | "All Announcements"> = [
   "Downloads"
 ];
 
-export function AnnouncementsDirectory() {
+export function AnnouncementsDirectory({
+  items = announcementItems
+}: {
+  items?: AnnouncementItem[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] =
     useState<AnnouncementCategory | "All Announcements">("All Announcements");
@@ -28,7 +33,7 @@ export function AnnouncementsDirectory() {
   const filteredItems = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
 
-    return announcementItems
+    return items
       .filter((item) => {
         const searchable = [item.title, item.category, item.excerpt, item.date]
           .join(" ")
@@ -45,7 +50,7 @@ export function AnnouncementsDirectory() {
 
         return sort === "recent" ? second - first : first - second;
       });
-  }, [category, query, sort]);
+  }, [category, items, query, sort]);
 
   const featured = filteredItems.find((item) => item.featured);
   const regularItems = filteredItems.filter((item) => item !== featured);
@@ -92,7 +97,10 @@ export function AnnouncementsDirectory() {
       </div>
 
       {featured ? (
-        <article className="mt-6 grid gap-5 rounded-md border bg-secondary/70 p-5 shadow-none md:grid-cols-[280px_1fr] md:items-center">
+        <article
+          className="mt-6 grid gap-5 rounded-md border bg-secondary/70 p-5 shadow-none md:grid-cols-[280px_1fr] md:items-center"
+          id={getAnnouncementId(featured)}
+        >
           {featured.image ? (
             <div className="relative aspect-[16/9] overflow-hidden rounded-md md:aspect-[4/3]">
               <Image
@@ -114,7 +122,11 @@ export function AnnouncementsDirectory() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {regularItems.map((item) => (
-          <article className="rounded-md border bg-white p-5 shadow-none" key={item.title}>
+          <article
+            className="rounded-md border bg-white p-5 shadow-none"
+            id={getAnnouncementId(item)}
+            key={item.title}
+          >
             <AnnouncementCopy item={item} />
           </article>
         ))}
@@ -129,13 +141,25 @@ export function AnnouncementsDirectory() {
   );
 }
 
+function getAnnouncementId(item: AnnouncementItem) {
+  return (
+    item.slug ||
+    item.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+  );
+}
+
 function AnnouncementCopy({
   featured,
   item
 }: {
   featured?: boolean;
-  item: (typeof announcementItems)[number];
+  item: AnnouncementItem;
 }) {
+  const href = item.documentUrl || (item.slug ? `/announcements#${item.slug}` : "/downloads");
+
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
@@ -157,7 +181,7 @@ function AnnouncementCopy({
       <p className="mt-3 text-sm leading-6 text-brand-ink">{item.excerpt}</p>
       {featured ? (
         <Button asChild className="mt-4" variant="gold">
-          <Link href="/#downloads">
+          <Link href={href}>
             Read More
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -165,7 +189,7 @@ function AnnouncementCopy({
       ) : (
         <Link
           className="mt-4 inline-flex items-center gap-2 text-sm font-black text-brand-blue hover:text-brand-gold"
-          href="/#downloads"
+          href={href}
         >
           Read More
           <ArrowRight className="h-4 w-4" />

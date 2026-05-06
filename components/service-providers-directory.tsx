@@ -51,6 +51,7 @@ export function ServiceProvidersDirectory({
         provider.district,
         provider.cover,
         provider.services,
+        provider.specializedServices || "",
         provider.ownership,
         provider.region,
         ...provider.serviceTypes
@@ -110,7 +111,7 @@ export function ServiceProvidersDirectory({
               key={item}
               onClick={() => setServiceType(serviceType === item ? "All" : item)}
             >
-              {item === "Diagnostics" ? item : `${item}s`}
+              {formatServiceFilter(item)}
             </FilterButton>
           ))}
           {covers.map((item) => (
@@ -127,53 +128,68 @@ export function ServiceProvidersDirectory({
 
       <div className="mt-5 overflow-hidden rounded-md border bg-white shadow-none">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1120px] text-left text-sm">
-            <thead className="bg-secondary text-xs uppercase text-brand-navy">
+          <table className="w-full min-w-[1040px] table-fixed text-left text-[12px] leading-5">
+            <colgroup>
+              <col className="w-[15%]" />
+              <col className="w-[11%]" />
+              <col className="w-[7%]" />
+              <col className="w-[15%]" />
+              <col className="w-[22%]" />
+              <col className="w-[9%]" />
+              <col className="w-[7%]" />
+              <col className="w-[8%]" />
+              <col className="w-[6%]" />
+            </colgroup>
+            <thead className="bg-secondary text-[11px] uppercase leading-4 text-brand-navy">
               <tr>
-                <th className="px-5 py-4 font-black" rowSpan={2}>Provider</th>
-                <th className="px-5 py-4 font-black" rowSpan={2}>District</th>
-                <th className="px-5 py-4 font-black" rowSpan={2}>Cover</th>
-                <th className="px-5 py-4 font-black" rowSpan={2}>Services</th>
-                <th className="px-5 py-4 font-black" rowSpan={2}>Ownership</th>
-                <th className="border-l px-5 py-3 text-center font-black" colSpan={3}>
+                <th className="px-3 py-3 font-black" rowSpan={2}>Provider</th>
+                <th className="px-3 py-3 font-black" rowSpan={2}>District</th>
+                <th className="px-3 py-3 font-black" rowSpan={2}>Cover</th>
+                <th className="px-3 py-3 font-black" rowSpan={2}>Services</th>
+                <th className="px-3 py-3 font-black" rowSpan={2}>Specialised Services</th>
+                <th className="px-3 py-3 font-black" rowSpan={2}>Ownership</th>
+                <th className="border-l px-2 py-2 text-center font-black" colSpan={3}>
                   Covers Accepted
                 </th>
               </tr>
               <tr>
-                <th className="border-l px-4 py-3 text-center font-black">
+                <th className="border-l px-2 py-2 text-center font-black">
                   COMP, ZIKOMO, COMP EX
                 </th>
-                <th className="px-4 py-3 text-center font-black">
+                <th className="px-2 py-2 text-center font-black">
                   STANDARD, ABALE, STANDARD EX
                 </th>
-                <th className="px-4 py-3 text-center font-black">STUDENT</th>
+                <th className="px-2 py-2 text-center font-black">STUDENT</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {filteredProviders.map((provider) => (
                 <tr key={`${provider.region}-${provider.name}-${provider.district}`}>
-                  <td className="px-5 py-4 font-black text-brand-ink">
+                  <td className="break-words px-3 py-3 font-black text-brand-ink">
                     {provider.name}
                   </td>
-                  <td className="px-5 py-4 text-brand-ink">{provider.district}</td>
-                  <td className="px-5 py-4 font-bold text-brand-blue">
+                  <td className="break-words px-3 py-3 text-brand-ink">{provider.district}</td>
+                  <td className="px-3 py-3 font-bold text-brand-blue">
                     {provider.cover}
                   </td>
-                  <td className="px-5 py-4 text-brand-ink">{provider.services}</td>
-                  <td className="px-5 py-4 text-brand-ink">{provider.ownership}</td>
-                  <td className="border-l px-4 py-4">
+                  <td className="break-words px-3 py-3 text-brand-ink">{provider.services}</td>
+                  <td className="break-words px-3 py-3 text-brand-ink">
+                    {provider.specializedServices || "-"}
+                  </td>
+                  <td className="break-words px-3 py-3 text-brand-ink">{provider.ownership}</td>
+                  <td className="border-l px-2 py-3">
                     <AccessMark
                       allowed={provider.coverAccess.compZikomoCompEx}
                       label={`${provider.name} accepts COMP, ZIKOMO and COMP EX`}
                     />
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="px-2 py-3">
                     <AccessMark
                       allowed={provider.coverAccess.standardAbaleStandardEx}
                       label={`${provider.name} accepts STANDARD, ABALE and STANDARD EX`}
                     />
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="px-2 py-3">
                     <AccessMark
                       allowed={provider.coverAccess.student}
                       label={`${provider.name} accepts STUDENT`}
@@ -208,16 +224,32 @@ function AccessMark({
       title={allowed ? "Accepted" : "Not accepted"}
     >
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded border ${
+        className={`flex h-4 w-4 items-center justify-center rounded border ${
           allowed
             ? "border-brand-blue bg-brand-blue text-white"
             : "border-muted-foreground/40 bg-white"
         }`}
       >
-        {allowed ? <Check className="h-3.5 w-3.5" /> : null}
+        {allowed ? <Check className="h-3 w-3" /> : null}
       </span>
     </span>
   );
+}
+
+function formatServiceFilter(service: ProviderService) {
+  if (service === "Diagnostics") {
+    return "Diagnostics";
+  }
+
+  if (service === "Pharmacy") {
+    return "Pharmacies";
+  }
+
+  if (service === "Dental") {
+    return "Dental";
+  }
+
+  return `${service}s`;
 }
 
 function FilterButton({

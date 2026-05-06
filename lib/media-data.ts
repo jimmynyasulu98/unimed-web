@@ -23,11 +23,13 @@ export type GalleryItem = {
 
 export type AnnouncementItem = {
   title: string;
+  slug?: string;
   category: AnnouncementCategory;
   date: string;
   excerpt: string;
   featured?: boolean;
   image?: string;
+  documentUrl?: string;
 };
 
 export const galleryItems: GalleryItem[] = [

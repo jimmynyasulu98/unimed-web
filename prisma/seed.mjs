@@ -219,40 +219,135 @@ const downloads = [
   sortOrder: index + 1
 }));
 
-const serviceProviders = [
-  ["AC Opticals", "SOUTHERN", "Blantyre", "LIMIT", "Optics", ["OPTICAL"], "Private", true, true, true],
-  ["Adventist Health Services", "SOUTHERN", "Blantyre", "FULL", "General OPD", ["HOSPITAL"], "Private", true, true, false],
-  ["Blantyre Adventist", "SOUTHERN", "Blantyre", "EIGHTY_FIVE", "General and specialised OPD, inpatient, dentistry", ["HOSPITAL", "DENTAL"], "Private", true, false, false],
-  ["BLM Clinics", "SOUTHERN", "All Districts", "FULL", "General OPD", ["HOSPITAL"], "Private", true, true, true],
-  ["UNIMA Clinic", "SOUTHERN", "Zomba", "FULL", "General OPD", ["HOSPITAL"], "University", true, true, true],
-  ["Malamulo Mission Hospital", "SOUTHERN", "Thyolo", "FULL", "OPD, inpatient, dentistry", ["HOSPITAL", "DENTAL"], "CHAM", true, true, true],
-  ["ABC Hearing Clinic", "CENTRAL", "Lilongwe", "EIGHTY_FIVE", "Audiology and hearing aids", ["HOSPITAL"], "Private", true, true, true],
-  ["ABC Clinic", "CENTRAL", "Lilongwe", "EIGHTY_FIVE", "OPD, inpatient, audiology, dentistry, ophthalmology", ["HOSPITAL", "DENTAL", "OPTICAL"], "Private", true, false, false],
-  ["AC Opticals", "CENTRAL", "Lilongwe", "LIMIT", "Optics", ["OPTICAL"], "Private", true, true, true],
-  ["Bunda College Clinic", "CENTRAL", "Lilongwe", "FULL", "General OPD", ["HOSPITAL"], "University", true, true, true],
-  ["Care Africa Diagnostics", "CENTRAL", "Lilongwe", "EIGHTY_FIVE", "MRI", ["DIAGNOSTICS"], "Private", true, true, true],
-  ["Kamuzu Central Hospital", "CENTRAL", "Lilongwe", "FULL", "OPD, inpatient, oncology, surgery, dental", ["HOSPITAL", "DENTAL"], "Government", true, true, true],
-  ["Likuni Mission Hospital", "CENTRAL", "Lilongwe", "FULL", "General OPD and inpatient", ["HOSPITAL"], "CHAM", true, true, true],
-  ["Xroads Health", "CENTRAL", "Lilongwe", "EIGHTY_FIVE", "Dental", ["DENTAL"], "Private", true, false, false],
-  ["BLM Clinics", "NORTHERN", "All Districts", "FULL", "General OPD", ["HOSPITAL"], "Private", true, true, true],
-  ["MASM Medi Clinics", "NORTHERN", "Mzuzu", "EIGHTY_FIVE", "General OPD and inpatient", ["HOSPITAL"], "Private", true, true, false],
-  ["Mzuzu Central Hospital", "NORTHERN", "Mzuzu", "FULL", "General and specialised OPD and inpatient", ["HOSPITAL", "DENTAL"], "Government", true, true, true],
-  ["Pharmacare Pharmacies", "NORTHERN", "Mzuzu", "EIGHTY_FIVE", "Acute and chronic medications", ["PHARMACY"], "Private", true, true, true],
-  ["St Johns Hospital", "NORTHERN", "Mzuzu", "FULL", "General OPD and inpatient", ["HOSPITAL"], "CHAM", true, true, true],
-  ["St. John of God Mental Hospital", "NORTHERN", "Mzuzu", "FULL", "Mental health", ["HOSPITAL"], "CHAM", true, true, true]
-].map(([name, region, district, cover, services, serviceTypes, ownership, acceptsCompZikomoCompEx, acceptsStandardAbaleStandardEx, acceptsStudent]) => ({
+const southernServiceProviders = [
+  ["AC Opticals", "Blantyre", "LIMIT", "Optics", "-", ["OPTICAL"], "Private", true, true, true],
+  ["Adventist Health Services", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Assalam Clinic", "Mangochi", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Blantyre Adventist", "Blantyre", "EIGHTY_FIVE", "General and Specialised OPD and Inpatient, Dentistry", "Paediatrics Cardiology; Surgery; Obstetrics and Gynaecology", ["HOSPITAL", "DENTAL"], "Private", true, false, false],
+  ["BLM Clinics", "All Districts", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, true],
+  ["UNIMA Clinic", "Zomba", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["Chitawira Pvt Hospital", "Blantyre", "EIGHTY_FIVE", "General OPD and Inpatient", "Urology", ["HOSPITAL"], "Private", true, true, false],
+  ["Bico-Clear Sight Opticals", "Zomba, Mangochi, Blantyre", "LIMIT", "Optics", "Optics", ["OPTICAL"], "Private", true, true, true],
+  ["Dr. S. Kamponeni Clinic", "Blantyre", "EIGHTY_FIVE", "Radiology services: Scans and X-rays", "Radiology interpretations", ["DIAGNOSTICS"], "Private", true, true, true],
+  ["Eye Care Central", "Blantyre", "EIGHTY_FIVE", "Ophthalmology and Optics", "Ophthalmology", ["OPTICAL"], "Private", true, true, false],
+  ["Hope Med Clinic Kachere Rehabilitation", "Zomba", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["KUHeS (COM) Dispensary", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["KUHeS Mount Pleasant Clinic", "Blantyre", "EIGHTY_FIVE", "General and Specialised OPD", "Neurology; Cardiology; Chemical Pathology; Internal Medicine; Obstetrics and Gynaecology", ["HOSPITAL"], "University", true, false, false],
+  ["KUHeS (COM) Campus Clinic", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["KUHeS Physiotherapy", "Blantyre", "EIGHTY_FIVE", "Physiotherapy", "Physiotherapy", ["HOSPITAL"], "University", true, false, false],
+  ["Limbe Diagnostics", "Limbe", "FULL", "General OPD", "-", ["DIAGNOSTICS"], "Private", true, true, false],
+  ["Malamulo Day Clinic-Mina House Limbe", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, true],
+  ["Malamulo Mission Hospital", "Thyolo", "FULL", "General and Specialised OPD and Inpatient; Dentistry", "Paediatrics; Internal medicine; Family medicine", ["HOSPITAL", "DENTAL"], "CHAM", true, true, true],
+  ["Malmed Clinics", "Zomba, Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["MASM Medi Clinics", "Blantyre, Zomba, Chiradzulu", "EIGHTY_FIVE", "General OPD and Inpatient", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Malamulo Mission Hospital Specialist", "Thyolo and Limbe", "FULL", "General OPD and Inpatient, Dentistry", "Dentistry; Surgery", ["HOSPITAL", "DENTAL"], "CHAM", true, true, true],
+  ["Premier Specialist", "Blantyre, Zomba", "EIGHTY_FIVE", "Skin, Ophthalmology and Optics", "Skin; Ophthalmology", ["HOSPITAL", "OPTICAL"], "Private", true, true, false],
+  ["MASM Medi Clinics", "Zomba, Blantyre", "EIGHTY_FIVE", "General OPD and Inpatient", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Mlambe Mission Hospital", "Blantyre", "FULL", "General OPD and Inpatient", "Gynaecology", ["HOSPITAL"], "CHAM", true, true, true],
+  ["Mothercolombo Pvt-Kameza", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, true],
+  ["Mwaiwathu Private Hospital", "Blantyre", "EIGHTY_FIVE", "General and Specialised OPD and Inpatient", "Internal medicine; Surgery; Chest Medicine; Obstetrics and Gynaecology; Clinical Psychology; Psychiatry; Dermatology; Nephrology; Neurology; ENT; Ophthalmology", ["HOSPITAL"], "Private", true, false, false],
+  ["Penya Optical Centre - OCH", "Blantyre", "LIMIT", "Optics", "Optics", ["OPTICAL"], "Private", true, true, true],
+  ["Pharmacare Pharmacies", "Blantyre", "EIGHTY_FIVE", "Acute and chronic medications", "-", ["PHARMACY"], "Private", true, true, true],
+  ["Pirimiti Mission Hospital", "Zomba", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["MUBAS Clinic", "Blantyre", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["Prosight Eye Clinic", "Blantyre", "EIGHTY_FIVE", "Ophthalmology", "Ophthalmology and Optics", ["OPTICAL"], "Private", true, true, false],
+  ["Queen Elizabeth Central", "Blantyre", "FULL", "General and Specialised OPD and Inpatient", "Dentistry; Dermatology; Emergency medicine; Family and Internal Medicine; Neurology; Obs and Gynae; Ophthalmology; Orthopaedics; Pathology; Paediatrics; Physiotherapy; Psychiatry; Oncology; Surgery; Urology", ["HOSPITAL", "DENTAL"], "Government", true, true, true],
+  ["Queen Elizabeth Central CT Scan", "Blantyre", "FULL", "CT scan", "-", ["DIAGNOSTICS"], "Government", true, true, true],
+  ["Queen Elizabeth Central ENT", "Blantyre", "FULL", "ENT", "ENT", ["HOSPITAL"], "Government", true, true, true],
+  ["Shalom Dental", "Blantyre", "EIGHTY_FIVE", "Dental", "Dentistry and Orthodontics", ["DENTAL"], "Private", true, true, false],
+  ["St Luke's Mission Hospital", "Zomba", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["St Martin Mission Hospital", "Mangochi", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["World Wide Diagnostics", "Blantyre", "EIGHTY_FIVE", "Radiology: scans and x-rays", "-", ["DIAGNOSTICS"], "Private", true, true, false],
+  ["Zomba Central", "Zomba", "FULL", "General and Specialised OPD and Inpatient", "Obs & Gynae; Surgery; Urology; Medicine; Paediatrics; Neurosurgery", ["HOSPITAL"], "Government", true, true, true],
+  ["Zomba City Private Clinic", "Zomba", "EIGHTY_FIVE", "General OPD, Dentistry", "-", ["HOSPITAL", "DENTAL"], "Private", true, true, false]
+].map(([name, district, cover, services, specializedServices, serviceTypes, ownership, acceptsCompZikomoCompEx, acceptsStandardAbaleStandardEx, acceptsStudent]) => ({
   name,
-  slug: slugify(`${name}-${region}-${district}`),
-  region,
+  slug: slugify(`${name}-SOUTHERN-${district}-${services}`),
+  region: "SOUTHERN",
   district,
   cover,
   services,
+  specializedServices: specializedServices === "-" ? null : specializedServices,
   serviceTypes,
   ownership,
   acceptsCompZikomoCompEx,
   acceptsStandardAbaleStandardEx,
   acceptsStudent
 }));
+
+const centralServiceProviders = [
+  ["ABC Hearing Clinic", "Lilongwe", "EIGHTY_FIVE", "Audiology", "Audiology", ["HOSPITAL"], "Private", true, true, true],
+  ["ABC Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "Audiology; Dentistry; Ophthalmology; Gynaecology; Paediatrician; Internal and Family Medicine", ["HOSPITAL", "DENTAL", "OPTICAL"], "Private", true, false, false],
+  ["AC Opticals", "Lilongwe", "LIMIT", "Optics", "-", ["OPTICAL"], "Private", true, true, true],
+  ["BLM Clinics", "All Districts", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, true],
+  ["Bico-Clear Sight Opticals", "Lilongwe", "LIMIT", "Optics", "-", ["OPTICAL"], "Private", true, true, true],
+  ["Bunda College Clinic", "Lilongwe", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["Care Africa Diagnostics", "Lilongwe", "EIGHTY_FIVE", "MRI", "-", ["DIAGNOSTICS"], "Private", true, true, true],
+  ["City Centre Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "Urology (Bladder, Kidney, Prostate)", ["HOSPITAL"], "Private", true, false, false],
+  ["CMED", "Lilongwe", "EIGHTY_FIVE", "Radiology services (Scans and X-rays) and Laboratory services", "-", ["DIAGNOSTICS"], "Private", true, true, false],
+  ["Xroads Health (Xroads and Gateway Mall)", "Lilongwe", "EIGHTY_FIVE", "Dental", "-", ["DENTAL"], "Private", true, false, false],
+  ["Daeyang Luke Mission Hospital", "Lilongwe", "FULL", "General OPD and Inpatient", "Gynaecology; Paediatrics; Internal Medicine; Family Medicine", ["HOSPITAL"], "CHAM", true, true, true],
+  ["David Livingstone Memorial Clinic", "Lilongwe", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["Discovery Med Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD", "Chest Medicine; Cardiology", ["HOSPITAL"], "Private", true, false, false],
+  ["Good Hope Private Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "Gynaecology; Urology; Orthopaedics; Paediatrics; ENT; Obs and Gynae; Dermatology; Neurologist; Dental; Oncology", ["HOSPITAL", "DENTAL"], "Private", true, false, false],
+  ["Kamuzu Central Hospital", "Lilongwe", "FULL", "General and Specialised OPD and Inpatient", "Urology; ENT; Ophthalmology; Orthopaedics; Nephrology; Physiotherapy; Surgery; Internal and Family medicine; Cardiology", ["HOSPITAL"], "Government", true, true, true],
+  ["Lilongwe Institute of Neurosurgery and Orthopedics", "Lilongwe", "EIGHTY_FIVE", "Orthopedics, Neurosurgery, Radiology (including MRI and CT scan)", "Orthopedics; Neurosurgery", ["HOSPITAL", "DIAGNOSTICS"], "Private", true, true, false],
+  ["Likuni Mission Hospital", "Lilongwe", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["Lions Sight First", "Lilongwe", "LIMIT", "Ophthalmology and Optics", "-", ["OPTICAL"], "Government", true, true, true],
+  ["Lilongwe Adventist Hospital", "Lilongwe", "EIGHTY_FIVE", "General and Specialised OPD and Inpatient", "Surgery; Ophthalmology; Nutritionist; Dentistry and Orthodontics; Orthopedics; Gynaecologist; Optics", ["HOSPITAL", "DENTAL", "OPTICAL"], "Private", true, false, false],
+  ["Lilongwe Pvt Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "-", ["HOSPITAL"], "Private", true, false, false],
+  ["MASM Medi Clinics", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Natural Resources Clinic", "Lilongwe", "FULL", "General OPD", "-", ["HOSPITAL"], "University", true, true, true],
+  ["Partners in Hope", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "Family and Internal medicine; General surgery; Physiotherapy; Audiology; Gynaecology; HIV Care", ["HOSPITAL"], "Private", true, true, false],
+  ["Pharmacare Pharmacies", "Lilongwe", "EIGHTY_FIVE", "Acute and chronic medications", "-", ["PHARMACY"], "Private", true, true, true],
+  ["Prosight Eye Clinic", "Lilongwe", "EIGHTY_FIVE", "Ophthalmology; Optics", "-", ["OPTICAL"], "Private", true, false, false],
+  ["Spring Valley Pvt Hospital", "Lilongwe", "EIGHTY_FIVE", "General OPD", "Oncology; Gynaecology; Paediatrics", ["HOSPITAL"], "Private", true, false, false],
+  ["St Gabriel Mission Hospital", "Lilongwe", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["The Clinic", "Lilongwe", "EIGHTY_FIVE", "General OPD", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Uromed", "Lilongwe", "EIGHTY_FIVE", "General OPD and Inpatient", "Urology", ["HOSPITAL"], "Private", true, false, false],
+  ["Xroads Health (Xroads and Gateway Mall Dental)", "Lilongwe", "EIGHTY_FIVE", "Dental", "-", ["DENTAL"], "Private", true, false, false]
+].map(([name, district, cover, services, specializedServices, serviceTypes, ownership, acceptsCompZikomoCompEx, acceptsStandardAbaleStandardEx, acceptsStudent]) => ({
+  name,
+  slug: slugify(`${name}-CENTRAL-${district}-${services}`),
+  region: "CENTRAL",
+  district,
+  cover,
+  services,
+  specializedServices: specializedServices === "-" ? null : specializedServices,
+  serviceTypes,
+  ownership,
+  acceptsCompZikomoCompEx,
+  acceptsStandardAbaleStandardEx,
+  acceptsStudent
+}));
+
+const northernServiceProviders = [
+  ["BLM Clinics", "All Districts", "FULL", "General OPD", "-", ["HOSPITAL"], "Private", true, true, true],
+  ["MASM Medi Clinics", "Mzuzu", "EIGHTY_FIVE", "General OPD and Inpatient", "-", ["HOSPITAL"], "Private", true, true, false],
+  ["Mzuzu Central Hospital", "Mzuzu", "FULL", "General and Specialised OPD and Inpatient", "Rheumatology; Orthopaedic; Internal Medicine; Surgery; Obstetrics and Gynae clinic; Paediatrics; Specialised Dentistry; Physiotherapy; Prosthetics", ["HOSPITAL", "DENTAL"], "Government", true, true, true],
+  ["Pharmacare Pharmacies", "Mzuzu", "EIGHTY_FIVE", "Acute and chronic medications", "-", ["PHARMACY"], "Private", true, true, true],
+  ["St Johns Hospital", "Mzuzu", "FULL", "General OPD and Inpatient", "-", ["HOSPITAL"], "CHAM", true, true, true],
+  ["St. John of God Mental Hospital", "Mzuzu", "FULL", "Mental Health", "Mental Health", ["HOSPITAL"], "CHAM", true, true, true]
+].map(([name, district, cover, services, specializedServices, serviceTypes, ownership, acceptsCompZikomoCompEx, acceptsStandardAbaleStandardEx, acceptsStudent]) => ({
+  name,
+  slug: slugify(`${name}-NORTHERN-${district}-${services}`),
+  region: "NORTHERN",
+  district,
+  cover,
+  services,
+  specializedServices: specializedServices === "-" ? null : specializedServices,
+  serviceTypes,
+  ownership,
+  acceptsCompZikomoCompEx,
+  acceptsStandardAbaleStandardEx,
+  acceptsStudent
+}));
+
+const serviceProviders = [
+  ...southernServiceProviders,
+  ...centralServiceProviders,
+  ...northernServiceProviders
+];
 
 try {
   await main();
@@ -408,6 +503,34 @@ async function main() {
       create: download
     });
   }
+
+  await prisma.serviceProvider.updateMany({
+    where: {
+      OR: [
+        {
+          region: "SOUTHERN",
+          slug: {
+            notIn: southernServiceProviders.map((provider) => provider.slug)
+          }
+        },
+        {
+          region: "CENTRAL",
+          slug: {
+            notIn: centralServiceProviders.map((provider) => provider.slug)
+          }
+        },
+        {
+          region: "NORTHERN",
+          slug: {
+            notIn: northernServiceProviders.map((provider) => provider.slug)
+          }
+        }
+      ]
+    },
+    data: {
+      published: false
+    }
+  });
 
   for (const provider of serviceProviders) {
     await prisma.serviceProvider.upsert({

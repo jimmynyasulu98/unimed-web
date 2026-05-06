@@ -184,7 +184,15 @@ export default async function ServiceProvidersPage() {
         "@type": "ListItem",
         "position": index + 1,
         "name": provider.name,
-        "description": `${provider.services}. ${provider.cover} cover in ${provider.district}, ${provider.region}.`,
+        "description": [
+          provider.services,
+          provider.specializedServices
+            ? `Specialised services: ${provider.specializedServices}`
+            : null,
+          `${provider.cover} cover in ${provider.district}, ${provider.region}.`
+        ]
+          .filter(Boolean)
+          .join(". "),
         "url": absoluteUrl("/service-providers#provider-directory")
       }))
     },
@@ -401,6 +409,7 @@ async function getServiceProviders(): Promise<ServiceProvider[]> {
         district: true,
         cover: true,
         services: true,
+        specializedServices: true,
         serviceTypes: true,
         ownership: true,
         acceptsCompZikomoCompEx: true,
@@ -415,6 +424,7 @@ async function getServiceProviders(): Promise<ServiceProvider[]> {
       district: provider.district,
       cover: mapProviderCover(provider.cover),
       services: provider.services,
+      specializedServices: provider.specializedServices,
       serviceTypes: provider.serviceTypes.map(mapProviderService),
       ownership: provider.ownership,
       coverAccess: {

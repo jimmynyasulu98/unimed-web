@@ -19,7 +19,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AnnouncementsDirectory } from "@/components/announcements-directory";
-import { announcementItems } from "@/lib/media-data";
+import {
+  announcementItems as fallbackAnnouncementItems,
+  type AnnouncementCategory,
+  type AnnouncementItem
+} from "@/lib/media-data";
+import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const pageTitle = "Announcements | UNIMED";
@@ -41,6 +46,9 @@ export const metadata: Metadata = {
     type: "website"
   }
 };
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const highlights = [
   {
@@ -83,35 +91,51 @@ const faqs = [
   }
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": absoluteUrl("/announcements"),
-    "mainEntity": announcementItems.map((item) => ({
-      "@type": "NewsArticle",
-      "headline": item.title,
-      "datePublished": item.date,
-      "description": item.excerpt
-    }))
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  }
-];
+export default async function AnnouncementsPage() {
+  const announcementItems = await getAnnouncements();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": pageTitle,
+      "description": pageDescription,
+      "url": absoluteUrl("/announcements"),
+      "mainEntity": announcementItems.map((item) => ({
+        "@type": "NewsArticle",
+        "headline": item.title,
+        "datePublished": item.date,
+        "description": item.excerpt,
+        "url": absoluteUrl(`/announcements#${item.slug || slugify(item.title)}`),
+        ...(item.image ? { "image": toAbsoluteUrl(item.image) } : {})
+      }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "UNIMED announcements",
+      "numberOfItems": announcementItems.length,
+      "itemListElement": announcementItems.map((item, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": item.title,
+        "description": item.excerpt,
+        "url": absoluteUrl(`/announcements#${item.slug || slugify(item.title)}`)
+      }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  ];
 
-export default function AnnouncementsPage() {
   return (
     <>
       <script
@@ -175,7 +199,7 @@ export default function AnnouncementsPage() {
         </div>
       </section>
 
-      <AnnouncementsDirectory />
+      <AnnouncementsDirectory items={announcementItems} />
 
       <section className="container pb-10">
         <div className="grid gap-6 rounded-md bg-secondary p-7 md:grid-cols-2">
@@ -192,7 +216,7 @@ export default function AnnouncementsPage() {
                 update that may affect you.
               </p>
               <Button asChild className="mt-4" variant="gold">
-                <Link href="/#contact">
+                <Link href="/contact">
                   Contact Us
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -212,7 +236,7 @@ export default function AnnouncementsPage() {
                 helpful resources.
               </p>
               <Button asChild className="mt-4" variant="gold">
-                <Link href="/#downloads">
+                <Link href="/downloads">
                   Go to Downloads
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -249,4 +273,71 @@ export default function AnnouncementsPage() {
       </section>
     </>
   );
+}
+
+async function getAnnouncements(): Promise<AnnouncementItem[]> {
+  try {
+    const announcements = await prisma.announcement.findMany({
+      where: {
+        published: true
+      },
+      orderBy: [
+        {
+          featured: "desc"
+        },
+        {
+          publishedAt: "desc"
+        }
+      ],
+      select: {
+        title: true,
+        slug: true,
+        category: true,
+        excerpt: true,
+        imageUrl: true,
+        documentUrl: true,
+        featured: true,
+        publishedAt: true
+      }
+    });
+
+    return announcements.map((announcement) => ({
+      title: announcement.title,
+      slug: announcement.slug,
+      category: mapAnnouncementCategory(announcement.category),
+      date: announcement.publishedAt.toISOString(),
+      excerpt: announcement.excerpt,
+      featured: announcement.featured,
+      image: announcement.imageUrl || undefined,
+      documentUrl: announcement.documentUrl || undefined
+    }));
+  } catch {
+    return fallbackAnnouncementItems;
+  }
+}
+
+function mapAnnouncementCategory(value: string): AnnouncementCategory {
+  const categories: Record<string, AnnouncementCategory> = {
+    NOTICES: "Notices",
+    SERVICE_PROVIDERS: "Service Providers",
+    MEMBER_UPDATES: "Member Updates",
+    DOWNLOADS: "Downloads"
+  };
+
+  return categories[value] || "Notices";
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function toAbsoluteUrl(value: string) {
+  if (value.startsWith("http://") || value.startsWith("https://")) {
+    return value;
+  }
+
+  return absoluteUrl(value);
 }

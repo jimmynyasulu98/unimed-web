@@ -287,6 +287,7 @@ model ServiceProvider {
   district                       String
   cover                          ProviderCover
   services                       String
+  specializedServices            String?           @map("specialized_services")
   serviceTypes                   ProviderService[] @map("service_types")
   ownership                      String
   acceptsCompZikomoCompEx        Boolean           @map("accepts_comp_zikomo_comp_ex")

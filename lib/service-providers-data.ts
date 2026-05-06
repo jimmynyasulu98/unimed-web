@@ -19,6 +19,7 @@ export type ServiceProvider = {
   district: string;
   cover: ProviderCover;
   services: string;
+  specializedServices?: string | null;
   serviceTypes: ProviderService[];
   ownership: string;
   coverAccess: ProviderCoverAccess;
