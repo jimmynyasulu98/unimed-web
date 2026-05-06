@@ -8,7 +8,8 @@ import {
   serviceProviders,
   type ProviderCover,
   type ProviderRegion,
-  type ProviderService
+  type ProviderService,
+  type ServiceProvider
 } from "@/lib/service-providers-data";
 import { absoluteUrl } from "@/lib/site-config";
 
@@ -18,10 +19,20 @@ const regions: ProviderRegion[] = [
   "Northern Region"
 ];
 
-const serviceTypes: ProviderService[] = ["Hospital", "Optical", "Dental"];
+const serviceTypes: ProviderService[] = [
+  "Hospital",
+  "Optical",
+  "Dental",
+  "Pharmacy",
+  "Diagnostics"
+];
 const covers: ProviderCover[] = ["100%", "85%", "Limit"];
 
-export function ServiceProvidersDirectory() {
+export function ServiceProvidersDirectory({
+  providers = serviceProviders
+}: {
+  providers?: ServiceProvider[];
+}) {
   const [query, setQuery] = useState("");
   const [region, setRegion] = useState<ProviderRegion>("Southern Region");
   const [serviceType, setServiceType] = useState<ProviderService | "All">("All");
@@ -30,7 +41,7 @@ export function ServiceProvidersDirectory() {
   const filteredProviders = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
 
-    return serviceProviders.filter((provider) => {
+    return providers.filter((provider) => {
       const matchesRegion = provider.region === region;
       const matchesService =
         serviceType === "All" || provider.serviceTypes.includes(serviceType);
@@ -54,7 +65,11 @@ export function ServiceProvidersDirectory() {
         (!searchTerm || searchable.includes(searchTerm))
       );
     });
-  }, [cover, query, region, serviceType]);
+  }, [cover, providers, query, region, serviceType]);
+
+  const regionProviderCount = providers.filter(
+    (provider) => provider.region === region
+  ).length;
 
   return (
     <section className="container pb-10" id="provider-directory">
@@ -95,7 +110,7 @@ export function ServiceProvidersDirectory() {
               key={item}
               onClick={() => setServiceType(serviceType === item ? "All" : item)}
             >
-              {item}s
+              {item === "Diagnostics" ? item : `${item}s`}
             </FilterButton>
           ))}
           {covers.map((item) => (
@@ -171,8 +186,7 @@ export function ServiceProvidersDirectory() {
         </div>
         <div className="border-t px-5 py-3 text-center text-xs text-muted-foreground">
           Showing {filteredProviders.length} of{" "}
-          {serviceProviders.filter((provider) => provider.region === region).length}{" "}
-          providers in {region}
+          {regionProviderCount} providers in {region}
         </div>
       </div>
     </section>

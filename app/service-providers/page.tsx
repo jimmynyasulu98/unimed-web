@@ -20,7 +20,14 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { serviceProviders } from "@/lib/service-providers-data";
+import { prisma } from "@/lib/prisma";
+import {
+  serviceProviders as fallbackServiceProviders,
+  type ProviderCover,
+  type ProviderRegion,
+  type ProviderService,
+  type ServiceProvider
+} from "@/lib/service-providers-data";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const pageTitle = "Service Providers | UNIMED";
@@ -63,6 +70,9 @@ export const metadata: Metadata = {
     images: [siteConfig.logoPath]
   }
 };
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const highlights = [
   {
@@ -138,46 +148,60 @@ const faqs = [
   }
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": absoluteUrl("/service-providers"),
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": siteConfig.name,
-      "url": siteConfig.siteUrl
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "UNIMED approved service providers",
-    "itemListElement": serviceProviders.slice(0, 12).map((provider, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "name": provider.name,
-      "description": `${provider.services}. ${provider.cover} cover in ${provider.district}, ${provider.region}.`,
-      "url": absoluteUrl("/service-providers#provider-directory")
-    }))
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
+export default async function ServiceProvidersPage() {
+  const serviceProviders = await getServiceProviders();
+  const regionCount = new Set(serviceProviders.map((provider) => provider.region))
+    .size;
+  const districtCount = new Set(
+    serviceProviders.map((provider) => `${provider.region}-${provider.district}`)
+  ).size;
+  const providerCount = serviceProviders.length;
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": pageTitle,
+      "description": pageDescription,
+      "url": absoluteUrl("/service-providers"),
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": siteConfig.name,
+        "url": siteConfig.siteUrl
+      },
+      "about": {
+        "@type": "MedicalBusiness",
+        "name": "UNIMED approved service provider network",
+        "description": pageDescription,
+        "areaServed": "Malawi"
       }
-    }))
-  }
-];
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "UNIMED approved service providers",
+      "numberOfItems": serviceProviders.length,
+      "itemListElement": serviceProviders.slice(0, 50).map((provider, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": provider.name,
+        "description": `${provider.services}. ${provider.cover} cover in ${provider.district}, ${provider.region}.`,
+        "url": absoluteUrl("/service-providers#provider-directory")
+      }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  ];
 
-export default function ServiceProvidersPage() {
   return (
     <>
       <script
@@ -218,7 +242,15 @@ export default function ServiceProvidersPage() {
         </p>
 
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {highlights.map(({ icon: Icon, title, text }) => (
+          {highlights.map(({ icon: Icon, title, text }) => {
+            const dynamicTitle =
+              title === "3 Regions" ? `${regionCount} Regions` : title;
+            const dynamicText =
+              title === "3 Regions"
+                ? `${districtCount} district listings across Southern, Central and Northern regions.`
+                : text;
+
+            return (
             <Card className="shadow-none" key={title}>
               <CardContent className="flex items-center gap-4 p-6">
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white">
@@ -226,19 +258,20 @@ export default function ServiceProvidersPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-brand-navy">
-                    {title}
+                    {dynamicTitle}
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-brand-ink">
-                    {text}
+                    {dynamicText}
                   </p>
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      <ServiceProvidersDirectory />
+      <ServiceProvidersDirectory providers={serviceProviders} />
 
       <section className="container pb-10">
         <div className="grid gap-5 md:grid-cols-3">
@@ -278,7 +311,7 @@ export default function ServiceProvidersPage() {
               </h2>
               <div className="mt-3 h-1 w-14 rounded-full bg-brand-gold" />
               <p className="mt-4 text-sm leading-6 text-brand-ink">
-                Quick steps to help you find the right provider.
+                Search across {providerCount} approved provider listings.
               </p>
             </div>
             {steps.map((step, index) => (
@@ -334,7 +367,7 @@ export default function ServiceProvidersPage() {
             </div>
           </div>
           <Button asChild variant="gold">
-            <Link href="/#contact">
+            <Link href="/contact">
               Contact Us
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -343,4 +376,86 @@ export default function ServiceProvidersPage() {
       </section>
     </>
   );
+}
+
+async function getServiceProviders(): Promise<ServiceProvider[]> {
+  try {
+    const providers = await prisma.serviceProvider.findMany({
+      where: {
+        published: true
+      },
+      orderBy: [
+        {
+          region: "asc"
+        },
+        {
+          district: "asc"
+        },
+        {
+          name: "asc"
+        }
+      ],
+      select: {
+        name: true,
+        region: true,
+        district: true,
+        cover: true,
+        services: true,
+        serviceTypes: true,
+        ownership: true,
+        acceptsCompZikomoCompEx: true,
+        acceptsStandardAbaleStandardEx: true,
+        acceptsStudent: true
+      }
+    });
+
+    return providers.map((provider) => ({
+      name: provider.name,
+      region: mapProviderRegion(provider.region),
+      district: provider.district,
+      cover: mapProviderCover(provider.cover),
+      services: provider.services,
+      serviceTypes: provider.serviceTypes.map(mapProviderService),
+      ownership: provider.ownership,
+      coverAccess: {
+        compZikomoCompEx: provider.acceptsCompZikomoCompEx,
+        standardAbaleStandardEx: provider.acceptsStandardAbaleStandardEx,
+        student: provider.acceptsStudent
+      }
+    }));
+  } catch {
+    return fallbackServiceProviders;
+  }
+}
+
+function mapProviderRegion(value: string): ProviderRegion {
+  const regions: Record<string, ProviderRegion> = {
+    SOUTHERN: "Southern Region",
+    CENTRAL: "Central Region",
+    NORTHERN: "Northern Region"
+  };
+
+  return regions[value] || "Southern Region";
+}
+
+function mapProviderCover(value: string): ProviderCover {
+  const covers: Record<string, ProviderCover> = {
+    FULL: "100%",
+    EIGHTY_FIVE: "85%",
+    LIMIT: "Limit"
+  };
+
+  return covers[value] || "Limit";
+}
+
+function mapProviderService(value: string): ProviderService {
+  const services: Record<string, ProviderService> = {
+    HOSPITAL: "Hospital",
+    OPTICAL: "Optical",
+    DENTAL: "Dental",
+    PHARMACY: "Pharmacy",
+    DIAGNOSTICS: "Diagnostics"
+  };
+
+  return services[value] || "Hospital";
 }
