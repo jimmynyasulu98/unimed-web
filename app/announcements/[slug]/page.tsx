@@ -41,6 +41,12 @@ type AnnouncementDetails = {
   publishedAt: string;
 };
 
+type RelatedAnnouncement = {
+  title: string;
+  slug: string;
+  publishedAt: string;
+};
+
 export async function generateMetadata({
   params
 }: PageProps): Promise<Metadata> {
@@ -264,7 +270,7 @@ export default async function AnnouncementDetailsPage({ params }: PageProps) {
                     More Announcements
                   </h2>
                   <div className="mt-5 grid gap-4">
-                    {relatedAnnouncements.map((item:any) => (
+                    {relatedAnnouncements.map((item) => (
                       <Link
                         className="block rounded-md border p-4 transition hover:border-brand-gold hover:bg-secondary"
                         href={`/announcements/${item.slug}`}
@@ -331,7 +337,9 @@ async function getAnnouncement(
   }
 }
 
-async function getRelatedAnnouncements(currentSlug: string) {
+async function getRelatedAnnouncements(
+  currentSlug: string
+): Promise<RelatedAnnouncement[]> {
   try {
     const announcements = await prisma.announcement.findMany({
       where: {
@@ -351,7 +359,7 @@ async function getRelatedAnnouncements(currentSlug: string) {
       }
     });
 
-    return announcements.map((announcement:any) => ({
+    return announcements.map((announcement) => ({
       title: announcement.title,
       slug: announcement.slug,
       publishedAt: announcement.publishedAt.toISOString()

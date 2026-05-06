@@ -43,4 +43,47 @@
     content: "";
     @apply h-px w-10 bg-brand-gold md:w-16;
   }
+
+  @media (min-width: 1280px) {
+    .dashboard-sidebar {
+      width: 18rem;
+    }
+
+    .dashboard-main {
+      padding-left: 18rem;
+    }
+
+    .dashboard-sidebar-copy,
+    .dashboard-help {
+      transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+    }
+
+    .dashboard-sidebar-link {
+      min-height: 2.5rem;
+    }
+
+    .dashboard-collapsed .dashboard-sidebar {
+      width: 5.25rem;
+    }
+
+    .dashboard-collapsed .dashboard-main {
+      padding-left: 5.25rem;
+    }
+
+    .dashboard-collapsed .dashboard-sidebar-copy,
+    .dashboard-collapsed .dashboard-help {
+      display: none;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-0.35rem);
+    }
+
+    .dashboard-collapsed .dashboard-sidebar-link {
+      justify-content: center;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+  }
 }
