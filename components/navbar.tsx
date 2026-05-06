@@ -134,7 +134,7 @@ export function Navbar() {
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button aria-label="Open menu" className="md:hidden" size="icon">
+            <Button aria-label="Open menu" className="md:hidden mr-4" size="icon">
               <Menu className="h-5 w-5" />
             </Button>
           </DialogTrigger>

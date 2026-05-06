@@ -40,7 +40,8 @@ const announcements = [
       "Find the attached document for your attention. UNIMED remains committed to ensuring quality healthcare services for all members.",
     featured: true,
     imageUrl:
-      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=80"
+      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=900&q=80",
+    documentUrl: "/documents/Covers-Benefits-Exclusions.pdf"
   },
   {
     title: "Notice for new service providers",
@@ -48,7 +49,8 @@ const announcements = [
     category: "SERVICE_PROVIDERS",
     publishedAt: new Date("2024-01-15"),
     excerpt:
-      "We are pleased to announce the addition of new service providers. Find the attached document for more details."
+      "We are pleased to announce the addition of new service providers. Find the attached document for more details.",
+    documentUrl: "/documents/Southern Region Service Providers.pdf"
   },
   {
     title: "Adjustments of UNIMED card replacement fees",
@@ -56,7 +58,8 @@ const announcements = [
     category: "NOTICES",
     publishedAt: new Date("2024-01-13"),
     excerpt:
-      "The UNIMED Board has approved card replacement fee adjustments effective 1st April 2024."
+      "The UNIMED Board has approved card replacement fee adjustments effective 1st April 2024.",
+    documentUrl: "/documents/Card Replacement Form.pdf"
   },
   {
     title: "Reminder: Update your member information",
@@ -72,7 +75,8 @@ const announcements = [
     category: "NOTICES",
     publishedAt: new Date("2024-04-12"),
     excerpt:
-      "UNIMED is conducting its annual benefit review to ensure continued quality and value for our members."
+      "UNIMED is conducting its annual benefit review to ensure continued quality and value for our members.",
+    documentUrl: "/documents/Covers-Benefits-Exclusions.pdf"
   },
   {
     title: "Holiday service hours notice",
@@ -88,7 +92,8 @@ const announcements = [
     category: "SERVICE_PROVIDERS",
     publishedAt: new Date("2024-02-28"),
     excerpt:
-      "List of accredited healthcare providers has been updated. Download the latest provider list for your reference."
+      "List of accredited healthcare providers has been updated. Download the latest provider list for your reference.",
+    documentUrl: "/documents/Central Region Service Providers.pdf"
   }
 ];
 

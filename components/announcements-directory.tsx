@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowRight, CalendarDays, ChevronDown, Search, Star } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  ChevronDown,
+  Download,
+  Search,
+  Star
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -158,7 +165,7 @@ function AnnouncementCopy({
   featured?: boolean;
   item: AnnouncementItem;
 }) {
-  const href = item.documentUrl || (item.slug ? `/announcements#${item.slug}` : "/downloads");
+  const href = `/announcements/${getAnnouncementId(item)}`;
 
   return (
     <div>
@@ -180,20 +187,41 @@ function AnnouncementCopy({
       </h3>
       <p className="mt-3 text-sm leading-6 text-brand-ink">{item.excerpt}</p>
       {featured ? (
-        <Button asChild className="mt-4" variant="gold">
-          <Link href={href}>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <Button asChild variant="gold">
+            <Link href={href}>
+              Read More
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+          {item.documentUrl ? (
+            <Button asChild variant="outline">
+              <Link href={item.documentUrl}>
+                <Download className="h-4 w-4" />
+                Download Attachment
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <div className="mt-4 flex flex-wrap gap-4">
+          <Link
+            className="inline-flex items-center gap-2 text-sm font-black text-brand-blue hover:text-brand-gold"
+            href={href}
+          >
             Read More
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </Button>
-      ) : (
-        <Link
-          className="mt-4 inline-flex items-center gap-2 text-sm font-black text-brand-blue hover:text-brand-gold"
-          href={href}
-        >
-          Read More
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+          {item.documentUrl ? (
+            <Link
+              className="inline-flex items-center gap-2 text-sm font-black text-brand-blue hover:text-brand-gold"
+              href={item.documentUrl}
+            >
+              <Download className="h-4 w-4" />
+              Download Attachment
+            </Link>
+          ) : null}
+        </div>
       )}
     </div>
   );

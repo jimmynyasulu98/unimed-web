@@ -91,7 +91,7 @@ export default async function Home() {
         "position": index + 1,
         "name": announcement.title,
         "description": announcement.excerpt,
-        "url": absoluteUrl("/announcements")
+        "url": absoluteUrl(`/announcements/${announcement.slug}`)
       }))
     },
     {

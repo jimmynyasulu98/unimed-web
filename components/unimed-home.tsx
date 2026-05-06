@@ -374,7 +374,7 @@ export function UnimedHome({
                   {announcement.excerpt}
                 </p>
                 <Button asChild className="mt-5 px-0" variant="link" aria-label={`Read more about ${announcement.title}`}>
-                  <Link href="/announcements">Read More -&gt;</Link>
+                  <Link href={`/announcements/${announcement.slug}`}>Read More -&gt;</Link>
                 </Button>
               </CardContent>
             </Card>

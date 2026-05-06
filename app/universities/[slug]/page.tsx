@@ -89,11 +89,11 @@ export async function generateStaticParams() {
       }
     });
 
-    return universities.map((university) => ({
+    return universities.map((university:any) => ({
       slug: university.slug
     }));
   } catch {
-    return defaultUniversities.map((university) => ({
+    return defaultUniversities.map((university:any) => ({
       slug: university.slug
     }));
   }

@@ -105,7 +105,7 @@ export default async function AnnouncementsPage() {
         "headline": item.title,
         "datePublished": item.date,
         "description": item.excerpt,
-        "url": absoluteUrl(`/announcements#${item.slug || slugify(item.title)}`),
+        "url": absoluteUrl(`/announcements/${item.slug || slugify(item.title)}`),
         ...(item.image ? { "image": toAbsoluteUrl(item.image) } : {})
       }))
     },
@@ -119,7 +119,7 @@ export default async function AnnouncementsPage() {
         "position": index + 1,
         "name": item.title,
         "description": item.excerpt,
-        "url": absoluteUrl(`/announcements#${item.slug || slugify(item.title)}`)
+        "url": absoluteUrl(`/announcements/${item.slug || slugify(item.title)}`)
       }))
     },
     {

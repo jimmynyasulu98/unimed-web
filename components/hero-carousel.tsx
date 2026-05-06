@@ -20,10 +20,10 @@ const slides = [
     title: "Dependable Healthcare for Your Loved Ones",
     caption:
       "Show your parents and relatives love and care by registering them under Zikomo or Abale covers.",
-    image: "/images/zikomo-abale.jpg",
+    image: "/images/zikomo-abale-1.jpg",
     motion: "scale",
     objectPosition: "50% 32%",
-    fit: "portrait"
+    fit: "landscape"
   },
   {
     title: "Retirees and Resignees Covered with Care",
@@ -44,7 +44,7 @@ const slides = [
     fit: "cover"
   },
   {
-    title: "Quality Healthcare for the our Community",
+    title: "Quality Healthcare for our Community",
     caption:
       "UNIMED is dedicated to the health and well-being of staff, their dependents across member universities.",
     image: "/images/slider-clinic-1.jpg",
@@ -96,7 +96,7 @@ export function HeroCarousel() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % slides.length);
-    }, 5200);
+    }, 5500);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -169,7 +169,7 @@ export function HeroCarousel() {
             <h1 className="text-balance text-3xl font-black leading-tight md:text-5xl">
               {slide.title}
             </h1>
-            <p className="mt-5 text-base font-medium leading-7 text-white/90">
+            <p className="mt-5 text-base  font-medium leading-7 text-white/90">
               {slide.caption}
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
@@ -188,7 +188,7 @@ export function HeroCarousel() {
       </div>
       <button
         aria-label="Previous slide"
-        className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-brand-blue text-white shadow-lg"
+        className="absolute left-0 top-1/2 z-20 md:left-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-brand-blue text-white shadow-lg"
         onClick={controls.prev}
         type="button"
       >
@@ -196,7 +196,7 @@ export function HeroCarousel() {
       </button>
       <button
         aria-label="Next slide"
-        className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-brand-blue text-white shadow-lg"
+        className="absolute right-3 top-1/2 z-20 md:right-3 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md bg-brand-blue text-white shadow-lg"
         onClick={controls.next}
         type="button"
       >
