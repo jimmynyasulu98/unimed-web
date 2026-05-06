@@ -13,7 +13,8 @@ const slides = [
       "Connected services for UNIMA, LUANAR, MUBAS, KUHeS, and the families who keep them moving.",
     image: "/images/unima-ghall-slider.jpg",
     motion: "scale",
-    objectPosition: "50% 50%"
+    objectPosition: "50% 50%",
+    fit: "cover"
   },
   {
     title: "Dependable Healthcare for Your Loved Ones",
@@ -21,7 +22,8 @@ const slides = [
       "Show your parents and relatives love and care by registering them under Zikomo or Abale covers.",
     image: "/images/zikomo-abale.jpg",
     motion: "scale",
-    objectPosition: "50% 27%"
+    objectPosition: "50% 32%",
+    fit: "portrait"
   },
   {
     title: "Retirees and Resignees Covered with Care",
@@ -29,7 +31,8 @@ const slides = [
       "Comprehensive-ex and Standard-ex available for all retirees and resignees",
     image: "/images/retiree-slider.jpg",
     motion: "scale",
-    objectPosition: "50% 28%"
+    objectPosition: "50% 28%",
+    fit: "cover"
   },
   {
     title: "Trusted by Thousands",
@@ -37,7 +40,8 @@ const slides = [
       "Has over 35,000 members across all member Universities",
     image: "/images/unima-students-slider.jpg",
     motion: "scale",
-    objectPosition: "50% 50%"
+    objectPosition: "50% 50%",
+    fit: "cover"
   },
   {
     title: "Quality Healthcare for the our Community",
@@ -45,7 +49,8 @@ const slides = [
       "UNIMED is dedicated to the health and well-being of staff, their dependents across member universities.",
     image: "/images/slider-clinic-1.jpg",
     motion: "slide",
-    objectPosition: "50% 50%"
+    objectPosition: "50% 50%",
+    fit: "cover"
   },
 
   {
@@ -55,7 +60,8 @@ const slides = [
     image:
       "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1800&q=80",
     motion: "rise",
-    objectPosition: "50% 50%"
+    objectPosition: "50% 50%",
+    fit: "cover"
   }
 ];
 
@@ -114,15 +120,39 @@ export function HeroCarousel() {
           key={slide.title}
           transition={{ duration: 0.85, ease: "easeInOut" }}
         >
-          <Image
-            alt={`${slide.title} - ${slide.caption}`}
-            className="object-cover"
-            fill
-            priority
-            sizes="100vw"
-            src={slide.image}
-            style={{ objectPosition: slide.objectPosition }}
-          />
+          {slide.fit === "portrait" ? (
+            <>
+              <Image
+                alt=""
+                aria-hidden="true"
+                className="scale-110 object-cover blur-md"
+                fill
+                priority
+                sizes="100vw"
+                src={slide.image}
+                style={{ objectPosition: slide.objectPosition }}
+              />
+              <div className="absolute inset-0 bg-brand-navy/20" />
+              <Image
+                alt={`${slide.title} - ${slide.caption}`}
+                className="object-contain object-center"
+                fill
+                priority
+                sizes="100vw"
+                src={slide.image}
+              />
+            </>
+          ) : (
+            <Image
+              alt={`${slide.title} - ${slide.caption}`}
+              className="object-cover"
+              fill
+              priority
+              sizes="100vw"
+              src={slide.image}
+              style={{ objectPosition: slide.objectPosition }}
+            />
+          )}
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-brand-navy/35 to-black/15" />
         </motion.div>
       </AnimatePresence>

@@ -268,9 +268,6 @@ export default async function SchemesPage() {
                   <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-blue">
                     <Icon className="h-8 w-8" />
                   </div>
-                  <p className="mt-5 text-xs font-bold uppercase text-brand-gold">
-                    {cover.audience}
-                  </p>
                   <h3 className="mt-2 text-xl font-black text-brand-blue">
                     {cover.title}
                   </h3>

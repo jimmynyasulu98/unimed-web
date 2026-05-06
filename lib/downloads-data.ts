@@ -22,42 +22,42 @@ export const downloadItems: DownloadItem[] = [
       "Summary of benefits, exclusions and important scheme information.",
     category: "Member Guides",
     fileType: "PDF",
-    href: "/downloads#covers-benefits-and-exclusions"
+    href: "/documents/covers-benefits-exclusions.pdf"
   },
   {
     title: "Staff Registration Form",
     description: "Registration form for UNIMED staff members.",
     category: "Registration",
     fileType: "PDF",
-    href: "/downloads#staff-registration-form"
+    href: "/documents/staff-registration-form.pdf"
   },
   {
     title: "Student Registration Form",
     description: "Registration form for UNIMED student members.",
     category: "Registration",
     fileType: "PDF",
-    href: "/downloads#student-registration-form"
+    href: "/documents/student-registration-form.pdf"
   },
   {
     title: "Dependent Amendment Form",
     description: "Form to add, update or remove dependants.",
     category: "Registration",
     fileType: "PDF",
-    href: "/downloads#dependent-amendment-form"
+    href: "/documents/dependent-amendment-form.pdf"
   },
   {
     title: "Staff Card Replacement Form",
     description: "Request form for replacement of staff membership card.",
     category: "Registration",
     fileType: "PDF",
-    href: "/downloads#staff-card-replacement-form"
+    href: "/documents/staff-card-replacement-form.pdf"
   },
   {
     title: "Student Card Replacement Form",
     description: "Request form for replacement of student membership card.",
     category: "Registration",
     fileType: "PDF",
-    href: "/downloads#student-card-replacement-form"
+    href: "/documents/student-card-replacement-form.pdf"
   },
   {
     title: "Northern Region Service Providers",
@@ -65,7 +65,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Northern Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/downloads#northern-region-service-providers"
+    href: "/documents/northern-region-service-providers.pdf"
   },
   {
     title: "Central Region Service Providers",
@@ -73,7 +73,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Central Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/downloads#central-region-service-providers"
+    href: "/documents/central-region-service-providers.pdf"
   },
   {
     title: "Southern Region Service Providers",
@@ -81,7 +81,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Southern Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/downloads#southern-region-service-providers"
+    href: "/documents/southern-region-service-providers.pdf"
   }
 ];
 
