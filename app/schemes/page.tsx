@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const pageTitle = "Schemes / Covers | UNIMED";
@@ -66,56 +67,16 @@ export const metadata: Metadata = {
   }
 };
 
-const coverOptions = [
-  {
-    icon: UsersRound,
-    title: "Comprehensive Cover",
-    slug: "comprehensive-cover",
-    audience: "Staff and dependents",
-    text: "For senior members of staff and their dependents of UNIMA, LUANAR, MUBAS and KUHeS."
-  },
-  {
-    icon: Briefcase,
-    title: "Standard Cover",
-    slug: "standard-cover",
-    audience: "Junior staff and dependents",
-    text: "For junior members of staff and their dependents of UNIMA, LUANAR, MUBAS and KUHeS."
-  },
-  {
-    icon: GraduationCap,
-    title: "Student Cover",
-    slug: "student-cover",
-    audience: "Undergraduate students",
-    text: "For all bonafide undergraduate students of UNIMA, LUANAR, MUBAS and KUHeS."
-  },
-  {
-    icon: HeartHandshake,
-    title: "Zikomo Cover",
-    slug: "zikomo-cover",
-    audience: "Parents and extended family",
-    text: "For parents and extended family members of principal members."
-  },
-  {
-    icon: UsersRound,
-    title: "Abale Cover",
-    slug: "abale-cover",
-    audience: "Standard cover family members",
-    text: "For parents and extended family members under a principal member's Standard cover."
-  },
-  {
-    icon: Stethoscope,
-    title: "Comprehensive Ex Cover",
-    slug: "comprehensive-ex-cover",
-    audience: "Retirees, resignees and foreign students",
-    text: "For UNIMA, LUANAR, MUBAS and KUHeS resignees, retirees and foreign students."
-  },
-  {
-    icon: CheckCircle2,
-    title: "Standard Ex Cover",
-    slug: "standard-ex-cover",
-    audience: "Retirees and resignees",
-    text: "For UNIMA, LUANAR, MUBAS and KUHeS resignees and retirees who prefer to continue with UNIMED."
-  }
+export const revalidate = 300;
+
+const coverIcons = [
+  UsersRound,
+  Briefcase,
+  GraduationCap,
+  HeartHandshake,
+  UsersRound,
+  Stethoscope,
+  CheckCircle2
 ];
 
 const highlights = [
@@ -182,46 +143,61 @@ const faqs = [
   }
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": absoluteUrl("/schemes"),
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": siteConfig.name,
-      "url": siteConfig.siteUrl
+export default async function SchemesPage() {
+  const coverOptions = await prisma.cover.findMany({
+    where: {
+      published: true
+    },
+    orderBy: {
+      sortOrder: "asc"
+    },
+    select: {
+      title: true,
+      slug: true,
+      audience: true,
+      description: true
     }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    "name": "UNIMED Schemes and Covers",
-    "itemListElement": coverOptions.map((cover, index) => ({
-      "@type": "ListItem",
-      "position": index + 1,
-      "name": cover.title,
-      "description": cover.text,
-      "url": absoluteUrl(`/schemes#${cover.slug}`)
-    }))
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  }
-];
+  });
 
-export default function SchemesPage() {
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": pageTitle,
+      "description": pageDescription,
+      "url": absoluteUrl("/schemes"),
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": siteConfig.name,
+        "url": siteConfig.siteUrl
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "UNIMED Schemes and Covers",
+      "itemListElement": coverOptions.map((cover, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": cover.title,
+        "description": cover.description,
+        "url": absoluteUrl(`/schemes/${cover.slug}`)
+      }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  ];
+
   return (
     <>
       <script
@@ -288,34 +264,38 @@ export default function SchemesPage() {
       <section className="container pb-10">
         <h2 className="section-title">Available Schemes / Covers</h2>
         <div className="mx-auto mt-8 grid max-w-5xl gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {coverOptions.map(({ icon: Icon, title, slug, audience, text }) => (
-            <Card
-              className="h-full border-t-4 border-t-brand-gold shadow-none transition hover:-translate-y-1 hover:shadow-soft"
-              id={slug}
-              key={title}
-            >
-              <CardContent className="flex h-full flex-col items-center text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-blue">
-                  <Icon className="h-8 w-8" />
-                </div>
-                <p className="mt-5 text-xs font-bold uppercase text-brand-gold">
-                  {audience}
-                </p>
-                <h3 className="mt-2 text-xl font-black text-brand-blue">
-                  {title}
-                </h3>
-                <p className="mt-4 flex-1 text-sm leading-6 text-brand-ink">
-                  {text}
-                </p>
-                <Button asChild className="mt-5 px-0" variant="link">
-                  <Link href="#faq">
-                    Read More
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+          {coverOptions.map((cover, index) => {
+            const Icon = coverIcons[index % coverIcons.length];
+
+            return (
+              <Card
+                className="h-full border-t-4 border-t-brand-gold shadow-none transition hover:-translate-y-1 hover:shadow-soft"
+                id={cover.slug}
+                key={cover.title}
+              >
+                <CardContent className="flex h-full flex-col items-center text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-blue">
+                    <Icon className="h-8 w-8" />
+                  </div>
+                  <p className="mt-5 text-xs font-bold uppercase text-brand-gold">
+                    {cover.audience}
+                  </p>
+                  <h3 className="mt-2 text-xl font-black text-brand-blue">
+                    {cover.title}
+                  </h3>
+                  <p className="mt-4 flex-1 text-sm leading-6 text-brand-ink">
+                    {cover.description}
+                  </p>
+                  <Button asChild className="mt-5 px-0" variant="link">
+                    <Link href={`/schemes/${cover.slug}`}>
+                      Read More
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
@@ -383,7 +363,7 @@ export default function SchemesPage() {
             </div>
           </div>
           <Button asChild variant="gold">
-            <Link href="/#contact">
+            <Link href="/contact">
               Contact Us
               <ArrowRight className="h-4 w-4" />
             </Link>

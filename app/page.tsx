@@ -13,7 +13,7 @@ export default async function Home() {
       orderBy: {
         sortOrder: "asc"
       },
-      take: 5,
+      take: 4,
       select: {
         title: true,
         slug: true,
@@ -59,7 +59,7 @@ export default async function Home() {
         "position": index + 1,
         "name": cover.title,
         "description": cover.description,
-        "url": absoluteUrl(`/schemes#${cover.slug}`)
+        "url": absoluteUrl(`/schemes/${cover.slug}`)
       }))
     },
     {

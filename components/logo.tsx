@@ -9,7 +9,8 @@ export function Logo() {
           alt="UNIMED Logo"
           width={80}
           height={80}
-          className="h-20 w-auto"
+          style={{ width: "auto" }}
+          className="h-20"
           priority
         />
       </div>

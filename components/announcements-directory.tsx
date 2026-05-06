@@ -179,6 +179,7 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat("en", {
     month: "long",
     day: "2-digit",
-    year: "numeric"
+    year: "numeric",
+    timeZone: "UTC"
   }).format(new Date(date));
 }

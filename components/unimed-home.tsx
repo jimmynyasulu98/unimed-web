@@ -80,15 +80,16 @@ const defaultSchemes: HomeScheme[] = [
     text: "All bonafide UNIMA, LUANAR, MUBAS, and KUHeS undergraduate students."
   },
   {
+    title: "Comprehensive Ex Cover",
+    slug: "comprehensive-ex-cover",
+    text: "A cover option for foreign students at member universities."
+  },
+  {
     title: "Zikomo Cover",
     slug: "zikomo-cover",
     text: "New members joining UNIMA, LUANAR, MUBAS, and KUHeS."
   },
-  {
-    title: "Comprehensive Ex Cover",
-    slug: "comprehensive-ex-cover",
-    text: "A cover option for foreign students at member universities."
-  }
+  
 ];
 
 const departments = [
@@ -226,7 +227,7 @@ export function UnimedHome({
             <Link href="/schemes">More Covers</Link>
           </Button>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {schemes.map((scheme, index) => {
             const SchemeIcon = schemeIcons[index % schemeIcons.length];
 
@@ -241,7 +242,7 @@ export function UnimedHome({
                   {scheme.text}
                 </p>
                 <Button asChild className="mt-5 px-0" variant="link" aria-label={`Read more about ${scheme.title}`}>
-                  <Link href={`/schemes#${scheme.slug}`}>Read More -&gt;</Link>
+                  <Link href={`/schemes/${scheme.slug}`}>Read More -&gt;</Link>
                 </Button>
               </CardContent>
             </Card>
@@ -259,7 +260,7 @@ export function UnimedHome({
                 className="object-cover"
                 fill
                 sizes="224px"
-                src="https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=600&q=80"
+                src="/professional-businesswoman.png"
               />
             </div>
           </div>
@@ -393,6 +394,7 @@ function formatDate(date: string) {
   return new Intl.DateTimeFormat("en", {
     month: "long",
     day: "2-digit",
-    year: "numeric"
+    year: "numeric",
+    timeZone: "UTC"
   }).format(new Date(date));
 }

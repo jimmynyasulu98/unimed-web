@@ -3,6 +3,13 @@ import { existsSync } from "node:fs";
 import { config as loadEnv } from "dotenv";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import {
+  buildBenefitRowsForCover,
+  buildCoverDetails,
+  buildFaqsForCover,
+  defaultCovers,
+  defaultFinancialYear
+} from "../lib/cover-benefits.mjs";
 
 if (!process.env.DATABASE_URL && existsSync(".env")) {
   loadEnv();
@@ -53,64 +60,7 @@ const universities = [
   }
 ];
 
-const covers = [
-  {
-    title: "Comprehensive Cover",
-    slug: "comprehensive-cover",
-    audience: "Staff and dependants",
-    description:
-      "For senior members of staff and their dependants of UNIMA, LUANAR, MUBAS and KUHeS.",
-    sortOrder: 1
-  },
-  {
-    title: "Standard Cover",
-    slug: "standard-cover",
-    audience: "Junior staff and dependants",
-    description:
-      "For junior members of staff and their dependants of UNIMA, LUANAR, MUBAS and KUHeS.",
-    sortOrder: 2
-  },
-  {
-    title: "Student Cover",
-    slug: "student-cover",
-    audience: "Undergraduate students",
-    description:
-      "For all bonafide undergraduate students of UNIMA, LUANAR, MUBAS and KUHeS.",
-    sortOrder: 3
-  },
-  {
-    title: "Zikomo Cover",
-    slug: "zikomo-cover",
-    audience: "Parents and extended family",
-    description:
-      "For parents and extended family members of principal members.",
-    sortOrder: 4
-  },
-  {
-    title: "Abale Cover",
-    slug: "abale-cover",
-    audience: "Standard cover family members",
-    description:
-      "For parents and extended family members under a principal member's Standard cover.",
-    sortOrder: 5
-  },
-  {
-    title: "Comprehensive Ex Cover",
-    slug: "comprehensive-ex-cover",
-    audience: "Retirees, resignees and foreign students",
-    description:
-      "For UNIMA, LUANAR, MUBAS and KUHeS resignees, retirees and foreign students.",
-    sortOrder: 6
-  },
-  {
-    title: "Standard Ex Cover",
-    slug: "standard-ex-cover",
-    audience: "Retirees and resignees",
-    description:
-      "For UNIMA, LUANAR, MUBAS and KUHeS resignees and retirees who prefer to continue with UNIMED.",
-    sortOrder: 7
-  }
-];
+const covers = defaultCovers;
 
 const announcements = [
   {
@@ -307,12 +257,34 @@ const serviceProviders = [
 try {
   await main();
   console.log("Seed completed successfully.");
+} catch (error) {
+  handleSeedError(error);
 } finally {
   await prisma.$disconnect();
 }
 
 async function main() {
   const universityRecords = [];
+  const activeFinancialYear = await prisma.financialYear.upsert({
+    where: {
+      slug: defaultFinancialYear.slug
+    },
+    update: {
+      label: defaultFinancialYear.label,
+      startsAt: new Date(defaultFinancialYear.startsAt),
+      endsAt: new Date(defaultFinancialYear.endsAt),
+      sortOrder: defaultFinancialYear.sortOrder,
+      published: defaultFinancialYear.published
+    },
+    create: {
+      label: defaultFinancialYear.label,
+      slug: defaultFinancialYear.slug,
+      startsAt: new Date(defaultFinancialYear.startsAt),
+      endsAt: new Date(defaultFinancialYear.endsAt),
+      sortOrder: defaultFinancialYear.sortOrder,
+      published: defaultFinancialYear.published
+    }
+  });
 
   for (const university of universities) {
     universityRecords.push(
@@ -327,13 +299,72 @@ async function main() {
   const coverRecords = [];
 
   for (const cover of covers) {
+    const coverData = {
+      ...cover,
+      ...buildCoverDetails(cover)
+    };
+
     coverRecords.push(
       await prisma.cover.upsert({
         where: { slug: cover.slug },
-        update: cover,
-        create: cover
+        update: coverData,
+        create: coverData
       })
     );
+  }
+
+  for (const cover of coverRecords) {
+    const benefitRows = buildBenefitRowsForCover(cover.slug);
+    const faqs = buildFaqsForCover(cover.slug);
+
+    for (const [index, benefit] of benefitRows.entries()) {
+      await prisma.coverBenefit.upsert({
+        where: {
+          coverId_financialYearId_category: {
+            coverId: cover.id,
+            financialYearId: activeFinancialYear.id,
+            category: benefit.category
+          }
+        },
+        update: {
+          ...benefit,
+          sortOrder: index + 1
+        },
+        create: {
+          ...benefit,
+          coverId: cover.id,
+          financialYearId: activeFinancialYear.id,
+          sortOrder: index + 1
+        }
+      });
+    }
+
+    await prisma.coverBenefit.deleteMany({
+      where: {
+        coverId: cover.id,
+        financialYearId: null
+      }
+    });
+
+    for (const [index, faq] of faqs.entries()) {
+      await prisma.coverFaq.upsert({
+        where: {
+          coverId_question: {
+            coverId: cover.id,
+            question: faq.question
+          }
+        },
+        update: {
+          ...faq,
+          sortOrder: index + 1
+        },
+        create: {
+          ...faq,
+          coverId: cover.id,
+          sortOrder: index + 1
+        }
+      });
+    }
   }
 
   for (const university of universityRecords) {
@@ -459,4 +490,25 @@ function createPrismaClient(value) {
       max: 1
     })
   });
+}
+
+function handleSeedError(error) {
+  if (
+    error?.code === "P2021" ||
+    error?.meta?.driverAdapterError?.cause?.kind === "TableDoesNotExist"
+  ) {
+    const table =
+      error?.meta?.table ||
+      error?.meta?.driverAdapterError?.cause?.table ||
+      "a required table";
+
+    console.error(`Seed failed: ${table} does not exist in this database.`);
+    console.error(
+      "Run migrations against this same DATABASE_URL before seeding: npx prisma migrate deploy"
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  throw error;
 }
