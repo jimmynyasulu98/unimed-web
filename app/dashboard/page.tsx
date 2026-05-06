@@ -23,9 +23,11 @@ import {
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { DashboardProfileMenu } from "@/components/dashboard-profile-menu";
 import { DashboardSidebarToggle } from "@/components/dashboard-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { requireDashboardUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -107,7 +109,9 @@ const calendarItems = [
 ] as const;
 
 export default async function DashboardPage() {
+  const user = await requireDashboardUser();
   const data = await getDashboardData();
+  const displayName = user.name || user.email.split("@")[0] || "Admin";
   const stats = [
     {
       label: "Schemes",
@@ -228,7 +232,7 @@ export default async function DashboardPage() {
                 Dashboard Overview
               </h1>
               <p className="mt-0.5 text-xs font-medium text-muted-foreground">
-                Welcome back, Admin. Here&apos;s what&apos;s happening today.
+                Welcome back, {displayName}. Here&apos;s what&apos;s happening today.
               </p>
             </div>
 
@@ -257,22 +261,7 @@ export default async function DashboardPage() {
               Add New
               <ChevronDown className="h-4 w-4" />
             </Button>
-            <div className="flex items-center gap-3">
-              <Image
-                alt="Admin user"
-                className="h-10 w-10 rounded-full object-cover"
-                height={48}
-                src="/professional-businesswoman.png"
-                width={48}
-              />
-              <div className="hidden sm:block">
-                <p className="text-xs font-black">Admin User</p>
-                <p className="text-xs font-semibold text-muted-foreground">
-                  Super Admin
-                </p>
-              </div>
-              <ChevronDown className="h-4 w-4" />
-            </div>
+            <DashboardProfileMenu user={user} />
           </div>
         </header>
 

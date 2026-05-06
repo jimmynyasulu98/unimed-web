@@ -8,8 +8,9 @@ import { Navbar } from "@/components/navbar";
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const isDashboard = pathname?.startsWith("/dashboard") ?? false;
+  const isLogin = pathname === "/login";
 
-  if (isDashboard) {
+  if (isDashboard || isLogin) {
     return <main id="main-content">{children}</main>;
   }
 
