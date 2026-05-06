@@ -1,12 +1,22 @@
-import "dotenv/config";
 import { scryptSync, randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { config as loadEnv } from "dotenv";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL
-});
-const prisma = new PrismaClient({ adapter });
+if (!process.env.DATABASE_URL && existsSync(".env")) {
+  loadEnv();
+}
+
+const databaseUrl = process.env.DATABASE_URL;
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is not set. Provide it before running `npm run db:seed`.");
+}
+
+console.log(`Seeding database: ${describeDatabaseUrl(databaseUrl)}`);
+
+const prisma = createPrismaClient(databaseUrl);
 
 const universities = [
   {
@@ -294,7 +304,12 @@ const serviceProviders = [
   acceptsStudent
 }));
 
-await main();
+try {
+  await main();
+  console.log("Seed completed successfully.");
+} finally {
+  await prisma.$disconnect();
+}
 
 async function main() {
   const universityRecords = [];
@@ -420,4 +435,28 @@ function slugify(value) {
     .replace(/^-|-$/g, "");
 }
 
-await prisma.$disconnect();
+function describeDatabaseUrl(value) {
+  try {
+    const url = new URL(value);
+    return `${url.protocol}//${url.hostname}:${url.port || "5432"}${url.pathname}`;
+  } catch {
+    return "unparseable DATABASE_URL";
+  }
+}
+
+function createPrismaClient(value) {
+  if (value.startsWith("prisma+postgres://")) {
+    return new PrismaClient({
+      accelerateUrl: value
+    });
+  }
+
+  return new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString: value,
+      connectionTimeoutMillis: 30_000,
+      idleTimeoutMillis: 10_000,
+      max: 1
+    })
+  });
+}
