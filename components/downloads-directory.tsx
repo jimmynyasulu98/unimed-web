@@ -47,25 +47,6 @@ export function DownloadsDirectory() {
 
   return (
     <section className="container pb-10" id="documents">
-      <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
-        <label className="relative">
-          <span className="sr-only">Search downloads</span>
-          <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <input
-            className="h-14 w-full rounded-full border border-input bg-white pl-14 pr-5 text-sm outline-none ring-offset-background transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search documents by title or keyword..."
-            type="search"
-            value={query}
-          />
-        </label>
-        <Button asChild className="h-12" variant="gold">
-          <Link href="/service-providers">
-            <Download className="h-4 w-4" />
-            Download All Provider Lists
-          </Link>
-        </Button>
-      </div>
 
       <div className="mt-5 flex flex-wrap gap-3">
         {categories.map((item) => (

@@ -281,7 +281,7 @@ export default async function CoverDetailsPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-16 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Medical stethoscope and health chart"
           className="object-cover opacity-25"

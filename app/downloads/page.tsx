@@ -158,7 +158,7 @@ export default function DownloadsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-14 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Stethoscope on a healthcare chart"
           className="object-cover opacity-30"
@@ -172,10 +172,6 @@ export default function DownloadsPage() {
           <h1 className="max-w-3xl text-4xl font-black md:text-5xl">
             Downloads
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-white/90">
-            Access forms, provider lists, benefit documents and helpful
-            resources.
-          </p>
           <div className="mt-6 flex items-center gap-2 text-sm font-bold">
             <Home className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">
@@ -184,36 +180,6 @@ export default function DownloadsPage() {
             <ArrowRight className="h-4 w-4 text-white/70" />
             <span className="text-brand-gold">Downloads</span>
           </div>
-        </div>
-      </section>
-
-      <section className="container py-10">
-        <p className="mx-auto max-w-4xl text-center text-base leading-7 text-brand-ink">
-          Browse and download important forms, claim documents, provider lists
-          and helpful guides. All documents are provided in PDF format for your
-          convenience.
-        </p>
-        <div className="mt-8 grid gap-4 md:grid-cols-4">
-          {stats.map(({ icon: Icon, title, label, text }) => (
-            <Card className="shadow-none" key={label}>
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white">
-                  <Icon className="h-7 w-7" />
-                </div>
-                <div>
-                  <p className="text-2xl font-black text-brand-blue">
-                    {title}
-                  </p>
-                  <h2 className="text-sm font-black text-brand-navy">
-                    {label}
-                  </h2>
-                  <p className="mt-1 text-xs leading-5 text-brand-ink">
-                    {text}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
         </div>
       </section>
 

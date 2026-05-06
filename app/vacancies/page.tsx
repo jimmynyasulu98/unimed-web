@@ -55,7 +55,6 @@ const infoCards = [
     title: "Why work with UNIMED",
     points: [
       "Be part of a mission-driven organisation that promotes health and well-being.",
-      "Competitive benefits and professional growth opportunities.",
       "A supportive, inclusive and collaborative work environment."
     ]
   },
@@ -65,7 +64,6 @@ const infoCards = [
     points: [
       "All vacancies are published on this website.",
       "Selected opportunities are shared on official communication channels.",
-      "Procurement notices and tenders are posted under Downloads."
     ]
   },
   {
@@ -73,8 +71,7 @@ const infoCards = [
     title: "Stay informed",
     points: [
       "Visit this page regularly for new vacancies.",
-      "Follow our official social media channels for updates.",
-      "Ensure your contact details are up to date with our records."
+      "Follow our official social media channels for updates."
     ]
   }
 ];
@@ -151,7 +148,7 @@ export default function VacanciesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-14 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Stethoscope on a healthcare chart"
           className="object-cover opacity-30"
@@ -165,10 +162,6 @@ export default function VacanciesPage() {
           <h1 className="max-w-3xl text-4xl font-black md:text-5xl">
             Vacancies
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-white/90">
-            Explore career opportunities at the University of Malawi Medical
-            Scheme.
-          </p>
           <div className="mt-6 flex items-center gap-2 text-sm font-bold">
             <Home className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">
@@ -181,12 +174,6 @@ export default function VacanciesPage() {
       </section>
 
       <section className="container py-10">
-        <p className="mx-auto max-w-4xl text-center text-base leading-7 text-brand-ink">
-          UNIMED is committed to building a professional, inclusive and
-          service-driven team. We post job openings, procurement-related
-          opportunities and important notices on this page. Check back regularly
-          for the latest updates.
-        </p>
 
         <Card className="mx-auto mt-8 max-w-5xl shadow-none">
           <CardContent className="grid gap-8 p-8 md:grid-cols-2 md:items-center">

@@ -112,7 +112,7 @@ export default function GalleryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-14 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Stethoscope on a healthcare chart"
           className="object-cover opacity-30"
@@ -126,10 +126,6 @@ export default function GalleryPage() {
           <h1 className="max-w-3xl text-4xl font-black md:text-5xl">
             Gallery
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-white/90">
-            Explore moments from member services, outreach activities,
-            university visits and healthcare engagement across UNIMED.
-          </p>
           <div className="mt-6 flex items-center gap-2 text-sm font-bold">
             <Home className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">
@@ -142,12 +138,6 @@ export default function GalleryPage() {
       </section>
 
       <section className="container py-10">
-        <p className="mx-auto max-w-4xl text-center text-base leading-7 text-brand-ink">
-          Our gallery showcases the people, services and activities that make
-          UNIMED a trusted partner in healthcare. Browse images capturing real
-          moments of care, support and community impact.
-        </p>
-
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {highlights.map(({ icon: Icon, title, text }) => (
             <Card className="shadow-none" key={title}>

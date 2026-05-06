@@ -45,33 +45,6 @@ export function GalleryDirectory() {
 
   return (
     <section className="container pb-10">
-      <div className="grid gap-4 lg:grid-cols-[1fr_220px] lg:items-center">
-        <label className="relative">
-          <span className="sr-only">Search gallery photos</span>
-          <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <input
-            className="h-14 w-full rounded-full border border-input bg-white pl-14 pr-5 text-sm outline-none ring-offset-background transition placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search gallery photos by title or keyword..."
-            type="search"
-            value={query}
-          />
-        </label>
-        <label className="relative">
-          <span className="sr-only">Sort gallery photos</span>
-          <CalendarDays className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-blue" />
-          <select
-            className="h-12 w-full appearance-none rounded-full border border-input bg-white pl-12 pr-10 text-sm font-bold text-brand-navy outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-            onChange={(event) => setSort(event.target.value as "recent" | "oldest")}
-            value={sort}
-          >
-            <option value="recent">Most Recent</option>
-            <option value="oldest">Oldest First</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-navy" />
-        </label>
-      </div>
-
       <div className="mt-5 flex flex-wrap gap-3">
         {categories.map((item) => (
           <MediaFilterButton

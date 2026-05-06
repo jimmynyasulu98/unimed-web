@@ -203,7 +203,7 @@ export default function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-14 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Stethoscope on a healthcare chart"
           className="object-cover opacity-30"
@@ -217,10 +217,6 @@ export default function ContactPage() {
           <h1 className="max-w-3xl text-4xl font-black md:text-5xl">
             Contact Us
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-white/90">
-            We&apos;re here to help. Reach out to the right department and our
-            team will assist you promptly.
-          </p>
           <div className="mt-6 flex items-center gap-2 text-sm font-bold">
             <Home className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">

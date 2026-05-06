@@ -204,7 +204,7 @@ export default async function SchemesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <section className="relative isolate overflow-hidden bg-brand-navy py-16 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Stethoscope on a medical chart"
           className="object-cover opacity-30"
@@ -218,10 +218,6 @@ export default async function SchemesPage() {
           <h1 className="max-w-3xl text-4xl font-black md:text-5xl">
             Schemes / Covers
           </h1>
-          <p className="mt-5 max-w-2xl text-lg font-medium leading-8 text-white/90">
-            Explore UNIMED cover options for staff, students, retirees and
-            family members.
-          </p>
           <div className="mt-6 flex items-center gap-2 text-sm font-bold">
             <Home className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">
@@ -234,12 +230,7 @@ export default async function SchemesPage() {
       </section>
 
       <section className="container py-10">
-        <p className="mx-auto max-w-4xl text-center text-base leading-7 text-brand-ink">
-          UNIMED offers a range of medical cover options tailored to the needs
-          of staff, students, retirees and their families. Explore the schemes
-          below to find the right cover for you.
-        </p>
-
+      
         <div className="mt-8 grid gap-4 md:grid-cols-4">
           {highlights.map(({ icon: Icon, title, text }) => (
             <Card className="shadow-none" key={title}>

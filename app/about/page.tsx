@@ -5,6 +5,8 @@ import {
   BadgeCheck,
   BriefcaseMedical,
   CalendarCheck,
+  Group,
+  GroupIcon,
   Headphones,
   HeartHandshake,
   LockKeyhole,
@@ -14,6 +16,7 @@ import {
   Target,
   TrendingUp,
   UserRound,
+  Users,
   UsersRound
 } from "lucide-react";
 import Image from "next/image";
@@ -56,16 +59,17 @@ const overview = [
 ];
 
 const leadership = [
+ 
   {
     icon: UserRound,
-    title: "Chief Executive Officer",
-    abbr: "CEO",
+    title: "Director",
+    abbr: "DIR",
     text: "Provides strategic direction for the Scheme, strengthens governance, and keeps member-focused healthcare delivery aligned with UNIMED's mission."
   },
   {
-    icon: BriefcaseMedical,
-    title: "Assistant Executive Officer",
-    abbr: "AEO",
+    icon: Users,
+    title: "Management Team",
+    abbr: "MNGT",
     text: "Supports daily operations, provider coordination, member service delivery, and follow-through across departments and participating universities."
   }
 ];
@@ -129,7 +133,7 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-brand-navy py-16 text-white md:py-20">
+      <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
         <Image
           alt="Medical tools representing UNIMED healthcare support"
           className="object-cover opacity-25"
