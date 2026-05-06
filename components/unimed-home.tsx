@@ -10,6 +10,7 @@ import {
   WalletCards
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   AccountsDepartmentIcon,
   InformationDepartmentIcon,
@@ -49,30 +50,43 @@ const universities = [
   }
 ];
 
-const schemes = [
+type HomeScheme = {
+  title: string;
+  slug: string;
+  text: string;
+};
+
+type HomeAnnouncement = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  date: string;
+};
+
+const defaultSchemes: HomeScheme[] = [
   {
-    icon: Users,
     title: "Comprehensive Cover",
+    slug: "comprehensive-cover",
     text: "Senior members of staff and their dependents of UNIMA, LUANAR, MUBAS and KUHeS."
   },
   {
-    icon: ShieldCheck,
     title: "Standard Cover",
+    slug: "standard-cover",
     text: "Junior members of staff and their dependents across participating universities."
   },
   {
-    icon: GraduationCap,
     title: "Student Cover",
+    slug: "student-cover",
     text: "All bonafide UNIMA, LUANAR, MUBAS, and KUHeS undergraduate students."
   },
   {
-    icon: Network,
-    title: "Joiner Cover",
+    title: "Zikomo Cover",
+    slug: "zikomo-cover",
     text: "New members joining UNIMA, LUANAR, MUBAS, and KUHeS."
   },
   {
-    icon: WalletCards,
     title: "Comprehensive Ex Cover",
+    slug: "comprehensive-ex-cover",
     text: "A cover option for foreign students at member universities."
   }
 ];
@@ -98,21 +112,24 @@ const departments = [
   }
 ];
 
-const announcements = [
+const defaultAnnouncements: HomeAnnouncement[] = [
   {
-    icon: Megaphone,
     title: "Suspension of MASM Clinics and notice of new Service Providers",
-    date: "June 13, 2025"
+    slug: "suspension-of-masm-clinics-and-notice-of-new-service-providers",
+    excerpt: "Find the attached document for your attention and more details.",
+    date: "2025-06-13"
   },
   {
-    icon: FileText,
     title: "Notice for new service providers",
-    date: "January 15, 2024"
+    slug: "notice-for-new-service-providers",
+    excerpt: "Find the attached document for your attention and more details.",
+    date: "2024-01-15"
   },
   {
-    icon: WalletCards,
     title: "Adjustments of UNIMED card replacement fees",
-    date: "January 13, 2024"
+    slug: "adjustments-of-unimed-card-replacement-fees",
+    excerpt: "Find the attached document for your attention and more details.",
+    date: "2024-01-13"
   }
 ];
 
@@ -156,7 +173,16 @@ const faqs = [
   }
 ];
 
-export function UnimedHome() {
+const schemeIcons = [Users, ShieldCheck, GraduationCap, Network, WalletCards];
+const announcementIcons = [Megaphone, FileText, WalletCards];
+
+export function UnimedHome({
+  announcements = defaultAnnouncements,
+  schemes = defaultSchemes
+}: {
+  announcements?: HomeAnnouncement[];
+  schemes?: HomeScheme[];
+}) {
   return (
     <>
       <HeroCarousel />
@@ -194,12 +220,20 @@ export function UnimedHome() {
       </MotionSection>
 
       <MotionSection className="container pb-5" delay={0.08} id="schemes">
-        <h2 className="section-title">Schemes / Covers</h2>
+        <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <h2 className="section-title md:flex-1">Schemes / Covers</h2>
+          <Button asChild className="w-fit" variant="outline">
+            <Link href="/schemes">More Covers</Link>
+          </Button>
+        </div>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {schemes.map((scheme) => (
+          {schemes.map((scheme, index) => {
+            const SchemeIcon = schemeIcons[index % schemeIcons.length];
+
+            return (
             <Card className="h-full shadow-none transition hover:-translate-y-1 hover:shadow-soft" key={scheme.title}>
               <CardContent className="flex h-full flex-col items-center text-center">
-                <scheme.icon className="h-14 w-14 text-brand-blue" />
+                <SchemeIcon className="h-14 w-14 text-brand-blue" />
                 <h3 className="mt-5 min-h-12 text-base font-black uppercase leading-5 text-brand-blue">
                   {scheme.title}
                 </h3>
@@ -207,11 +241,12 @@ export function UnimedHome() {
                   {scheme.text}
                 </p>
                 <Button asChild className="mt-5 px-0" variant="link" aria-label={`Read more about ${scheme.title}`}>
-                  <a href="/schemes">Read More -&gt;</a>
+                  <Link href={`/schemes#${scheme.slug}`}>Read More -&gt;</Link>
                 </Button>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </MotionSection>
 
@@ -290,15 +325,21 @@ export function UnimedHome() {
       <MotionSection className="container py-5">
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <h2 className="section-title md:flex-1">Announcements</h2>
-          <Button className="w-fit">View All Announcements</Button>
+          <Button asChild className="w-fit" variant="outline">
+            <Link href="/announcements">View All Announcements</Link>
+          </Button>
         </div>
         <div className="grid gap-5 md:grid-cols-3">
-          {announcements.map((announcement) => (
+          {announcements.map((announcement, index) => {
+            const AnnouncementIcon =
+              announcementIcons[index % announcementIcons.length];
+
+            return (
             <Card className="shadow-none" key={announcement.title}>
               <CardContent>
                 <div className="flex gap-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white">
-                    <announcement.icon className="h-7 w-7" />
+                    <AnnouncementIcon className="h-7 w-7" />
                   </div>
                   <div>
                     <h3 className="text-lg font-black leading-6">
@@ -306,20 +347,20 @@ export function UnimedHome() {
                     </h3>
                     <p className="mt-2 inline-flex items-center gap-2 text-xs text-muted-foreground">
                       <CalendarDays className="h-3.5 w-3.5" />
-                      {announcement.date}
+                      {formatDate(announcement.date)}
                     </p>
                   </div>
                 </div>
                 <p className="mt-5 text-sm leading-6 text-brand-ink">
-                  Find the attached document for your attention and more
-                  details.
+                  {announcement.excerpt}
                 </p>
-                <Button className="mt-5 px-0" variant="link" aria-label={`Read more about ${announcement.title}`}>
-                  Read More →
+                <Button asChild className="mt-5 px-0" variant="link" aria-label={`Read more about ${announcement.title}`}>
+                  <Link href="/announcements">Read More -&gt;</Link>
                 </Button>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       </MotionSection>
 
@@ -346,4 +387,12 @@ export function UnimedHome() {
       </MotionSection>
     </>
   );
+}
+
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat("en", {
+    month: "long",
+    day: "2-digit",
+    year: "numeric"
+  }).format(new Date(date));
 }
