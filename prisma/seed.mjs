@@ -10,6 +10,7 @@ import {
   defaultCovers,
   defaultFinancialYear
 } from "../lib/cover-benefits.mjs";
+import { defaultUniversities } from "../lib/universities-data.mjs";
 
 if (!process.env.DATABASE_URL && existsSync(".env")) {
   loadEnv();
@@ -25,40 +26,7 @@ console.log(`Seeding database: ${describeDatabaseUrl(databaseUrl)}`);
 
 const prisma = createPrismaClient(databaseUrl);
 
-const universities = [
-  {
-    name: "University of Malawi",
-    abbreviation: "UNIMA",
-    slug: "unima",
-    location: "Zomba",
-    logoUrl: "/logos/new_UnimaLogo.png",
-    description: "University of Malawi members and students served by UNIMED."
-  },
-  {
-    name: "Lilongwe University of Agriculture and Natural Resources",
-    abbreviation: "LUANAR",
-    slug: "luanar",
-    location: "Lilongwe",
-    logoUrl: "/logos/Bunda.jpg",
-    description: "LUANAR staff, students and dependants served by UNIMED."
-  },
-  {
-    name: "Malawi University of Business and Applied Sciences",
-    abbreviation: "MUBAS",
-    slug: "mubas",
-    location: "Blantyre",
-    logoUrl: "/logos/mubas.jpg",
-    description: "MUBAS staff, students and dependants served by UNIMED."
-  },
-  {
-    name: "Kamuzu University of Health Sciences",
-    abbreviation: "KUHeS",
-    slug: "kuhes",
-    location: "Blantyre / Lilongwe",
-    logoUrl: "/logos/kuhes.jpg",
-    description: "KUHeS staff, students and dependants served by UNIMED."
-  }
-];
+const universities = defaultUniversities;
 
 const covers = defaultCovers;
 

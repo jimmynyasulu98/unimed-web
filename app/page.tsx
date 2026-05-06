@@ -5,7 +5,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site-config";
 export const revalidate = 300;
 
 export default async function Home() {
-  const [covers, announcements] = await Promise.all([
+  const [covers, announcements, universities] = await Promise.all([
     prisma.cover.findMany({
       where: {
         published: true
@@ -39,8 +39,28 @@ export default async function Home() {
         excerpt: true,
         publishedAt: true
       }
+    }),
+    prisma.university.findMany({
+      where: {
+        active: true
+      },
+      orderBy: {
+        createdAt: "asc"
+      },
+      select: {
+        abbreviation: true,
+        name: true,
+        slug: true,
+        logoUrl: true
+      }
     })
   ]);
+  const universityOrder = ["UNIMA", "LUANAR", "MUBAS", "KUHeS"];
+  const orderedUniversities = [...universities].sort(
+    (first, second) =>
+      universityOrder.indexOf(first.abbreviation) -
+      universityOrder.indexOf(second.abbreviation)
+  );
 
   const homeJsonLd = [
     {
@@ -73,6 +93,17 @@ export default async function Home() {
         "description": announcement.excerpt,
         "url": absoluteUrl("/announcements")
       }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "UNIMED member universities",
+      "itemListElement": orderedUniversities.map((university, index) => ({
+        "@type": "ListItem",
+        "position": index + 1,
+        "name": university.name,
+        "url": absoluteUrl(`/universities/${university.slug}`)
+      }))
     }
   ];
 
@@ -93,6 +124,12 @@ export default async function Home() {
           title: cover.title,
           slug: cover.slug,
           text: cover.description
+        }))}
+        universities={orderedUniversities.map((university) => ({
+          abbr: university.abbreviation,
+          name: university.name,
+          slug: university.slug,
+          logo: university.logoUrl
         }))}
       />
     </>

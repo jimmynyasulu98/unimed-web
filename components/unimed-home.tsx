@@ -31,24 +31,35 @@ const universities = [
   {
     abbr: "UNIMA",
     name: "University of Malawi",
+    slug: "unima",
     logo: "/new_UnimaLogo.png"
   },
   {
     abbr: "LUANAR",
     name: "Lilongwe University of Agriculture and Natural Resources",
+    slug: "luanar",
     logo: "/logos/Bunda.jpg"
   },
   {
     abbr: "MUBAS",
     name: "Malawi University of Business and Applied Sciences",
+    slug: "mubas",
     logo: "/logos/mubas.jpg"
   },
   {
     abbr: "KUHeS",
     name: "Kamuzu University of Health Sciences",
+    slug: "kuhes",
     logo: "/logos/kuhes.jpg"
   }
 ];
+
+type HomeUniversity = {
+  abbr: string;
+  name: string;
+  slug: string;
+  logo: string | null;
+};
 
 type HomeScheme = {
   title: string;
@@ -179,23 +190,30 @@ const announcementIcons = [Megaphone, FileText, WalletCards];
 
 export function UnimedHome({
   announcements = defaultAnnouncements,
-  schemes = defaultSchemes
+  schemes = defaultSchemes,
+  universities: memberUniversities = universities
 }: {
   announcements?: HomeAnnouncement[];
   schemes?: HomeScheme[];
+  universities?: HomeUniversity[];
 }) {
   return (
     <>
       <HeroCarousel />
-      <MotionSection className="container py-10" delay={0.05}>
+      <MotionSection
+        className="container py-10"
+        delay={0.05}
+        id="member-universities"
+      >
         <h2 className="section-title">Member Universities</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-4">
-          {universities.map(({ abbr, name, logo }) => (
-            <div
-              className="border-border/80 text-center md:border-r md:last:border-r-0"
+          {memberUniversities.map(({ abbr, name, slug, logo }) => (
+            <Link
+              className="group border-border/80 text-center outline-none transition md:border-r md:last:border-r-0"
+              href={`/universities/${slug}`}
               key={abbr}
             >
-              <div className="relative mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-brand-gold/25">
+              <div className="relative mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-brand-gold/25 transition group-hover:-translate-y-1 group-hover:border-brand-gold group-hover:shadow-soft group-focus-visible:ring-2 group-focus-visible:ring-brand-blue">
                 {logo ? (
                   <Image
                     alt={`${abbr} logo`}
@@ -211,7 +229,7 @@ export function UnimedHome({
               <p className="mx-auto mt-1 max-w-[210px] text-sm leading-5 text-brand-ink">
                 {name}
               </p>
-            </div>
+            </Link>
           ))}
         </div>
         <div className="mt-8 rounded-md bg-secondary px-5 py-4 text-center text-xs font-black uppercase tracking-normal text-brand-blue">

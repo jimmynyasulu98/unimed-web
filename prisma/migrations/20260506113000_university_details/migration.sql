@@ -1,0 +1,11 @@
+ALTER TABLE "universities" ADD COLUMN "image_url" TEXT;
+ALTER TABLE "universities" ADD COLUMN "established" TEXT;
+ALTER TABLE "universities" ADD COLUMN "clinic_name" TEXT;
+ALTER TABLE "universities" ADD COLUMN "unimed_access" TEXT;
+ALTER TABLE "universities" ADD COLUMN "overview" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "universities" ADD COLUMN "quick_facts" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "universities" ADD COLUMN "glance_items" JSONB NOT NULL DEFAULT '[]';
+ALTER TABLE "universities" ADD COLUMN "history" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "universities" ADD COLUMN "clinic_description" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "universities" ADD COLUMN "clinic_services" TEXT[] DEFAULT ARRAY[]::TEXT[];
+ALTER TABLE "universities" ADD COLUMN "opening_times" TEXT[] DEFAULT ARRAY[]::TEXT[];

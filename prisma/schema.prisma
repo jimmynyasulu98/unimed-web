@@ -119,7 +119,18 @@ model University {
   location     String?
   websiteUrl   String?           @map("website_url")
   logoUrl      String?           @map("logo_url")
+  imageUrl     String?           @map("image_url")
   description  String?
+  established  String?
+  clinicName   String?           @map("clinic_name")
+  unimedAccess String?           @map("unimed_access")
+  overview     String[]          @default([])
+  quickFacts   String[]          @default([]) @map("quick_facts")
+  glanceItems  Json              @default("[]") @map("glance_items")
+  history      String[]          @default([])
+  clinicDescription String[]     @default([]) @map("clinic_description")
+  clinicServices    String[]     @default([]) @map("clinic_services")
+  openingTimes      String[]     @default([]) @map("opening_times")
   active       Boolean           @default(true)
   createdAt    DateTime          @default(now()) @map("created_at")
   updatedAt    DateTime          @updatedAt @map("updated_at")
