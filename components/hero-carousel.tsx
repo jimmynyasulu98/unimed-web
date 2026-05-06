@@ -8,36 +8,54 @@ import { Button } from "@/components/ui/button";
 
 const slides = [
   {
-    title: "Quality Healthcare for the UNIMA Community",
-    caption:
-      "UNIMED is dedicated to the health and well-being of staff, their dependents across UNIMA member universities.",
-    image:
-      "https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1800&q=80",
-    motion: "slide"
-  },
-  {
-    title: "Reliable Cover, Clear Support",
-    caption:
-      "A dependable scheme designed around everyday access, transparent claims, and member care.",
-    image:
-      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1800&q=80",
-    motion: "fade"
-  },
-  {
     title: "Serving Universities Across Malawi",
     caption:
       "Connected services for UNIMA, LUANAR, MUBAS, KUHeS, and the families who keep them moving.",
-    image:
-      "https://images.unsplash.com/photo-1504439468489-c8920d796a29?auto=format&fit=crop&w=1800&q=80",
-    motion: "scale"
+    image: "/images/unima-ghall-slider.jpg",
+    motion: "scale",
+    objectPosition: "50% 50%"
   },
+  {
+    title: "Dependable Healthcare for Your Loved Ones",
+    caption:
+      "Show your parents and relatives love and care by registering them under Zikomo or Abale covers.",
+    image: "/images/zikomo-abale.jpg",
+    motion: "scale",
+    objectPosition: "50% 27%"
+  },
+  {
+    title: "Retirees and Resignees Covered with Care",
+    caption:
+      "Comprehensive-ex and Standard-ex available for all retirees and resignees",
+    image: "/images/retiree-slider.jpg",
+    motion: "scale",
+    objectPosition: "50% 28%"
+  },
+  {
+    title: "Trusted by Thousands",
+    caption:
+      "Has over 35,000 members across all member Universities",
+    image: "/images/unima-students-slider.jpg",
+    motion: "scale",
+    objectPosition: "50% 50%"
+  },
+  {
+    title: "Quality Healthcare for the our Community",
+    caption:
+      "UNIMED is dedicated to the health and well-being of staff, their dependents across member universities.",
+    image: "/images/slider-clinic-1.jpg",
+    motion: "slide",
+    objectPosition: "50% 50%"
+  },
+
   {
     title: "Modern Medical Scheme Operations",
     caption:
       "Purpose-built administration, fast information flow, and responsive service provider coordination.",
     image:
       "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1800&q=80",
-    motion: "rise"
+    motion: "rise",
+    objectPosition: "50% 50%"
   }
 ];
 
@@ -103,6 +121,7 @@ export function HeroCarousel() {
             priority
             sizes="100vw"
             src={slide.image}
+            style={{ objectPosition: slide.objectPosition }}
           />
           <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-brand-navy/35 to-black/15" />
         </motion.div>
@@ -111,13 +130,13 @@ export function HeroCarousel() {
         <AnimatePresence mode="wait">
           <motion.div
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-xl rounded-md bg-brand-navy/88 p-7 text-white shadow-soft md:p-9"
+            className="w-[min(92vw,42rem)] rounded-md bg-brand-navy/88 p-6 text-white shadow-soft sm:p-7 md:p-9"
             exit={{ opacity: 0, y: 22 }}
             initial={{ opacity: 0, y: 22 }}
             key={slide.title}
             transition={{ duration: 0.45 }}
           >
-            <h1 className="text-3xl font-black leading-tight md:text-5xl">
+            <h1 className="text-balance text-3xl font-black leading-tight md:text-5xl">
               {slide.title}
             </h1>
             <p className="mt-5 text-base font-medium leading-7 text-white/90">

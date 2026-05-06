@@ -77,6 +77,13 @@ enum VacancyStatus {
   CANCELLED
 }
 
+enum ContactSubmissionStatus {
+  NEW
+  REVIEWED
+  ARCHIVED
+  SPAM
+}
+
 model User {
   id              String     @id @default(uuid())
   name            String?
@@ -330,4 +337,22 @@ model Download {
   @@index([published, sortOrder])
   @@index([category])
   @@map("downloads")
+}
+
+model ContactSubmission {
+  id        String                  @id @default(uuid())
+  firstName String                  @map("first_name")
+  lastName  String                  @map("last_name")
+  email     String
+  subject   String
+  message   String
+  status    ContactSubmissionStatus @default(NEW)
+  ipAddress String?                 @map("ip_address")
+  userAgent String?                 @map("user_agent")
+  createdAt DateTime                @default(now()) @map("created_at")
+  updatedAt DateTime                @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@index([email])
+  @@map("contact_submissions")
 }

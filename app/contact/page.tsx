@@ -9,13 +9,14 @@ import {
   Info,
   Mail,
   MapPin,
+  Navigation,
   Phone,
-  Send,
   Stethoscope,
   UserRound
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ContactForm } from "@/components/contact-form";
 import {
   Accordion,
   AccordionContent,
@@ -29,6 +30,8 @@ import { absoluteUrl, siteConfig } from "@/lib/site-config";
 const pageTitle = "Contact Us | UNIMED";
 const pageDescription =
   "Contact the University of Malawi Medical Scheme for general enquiries, medical support, accounts, information and member assistance.";
+const directionsUrl =
+  "https://www.google.com/maps/dir/?api=1&destination=University%20of%20Malawi%20Central%20Office%20University%20Office%20Zomba%20Malawi";
 
 export const metadata: Metadata = {
   title: pageTitle,
@@ -138,7 +141,7 @@ const jsonLd = [
       "telephone": siteConfig.phone,
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "EX-UNIMA Central Office, Ground Floor",
+        "streetAddress": "University of Malawi Central Office, University Office",
         "addressLocality": "Zomba",
         "addressCountry": "MW"
       },
@@ -279,48 +282,7 @@ export default function ContactPage() {
                 Send Us a Message
               </h2>
               <div className="mt-3 h-1 w-14 rounded-full bg-brand-gold" />
-              <form
-                action={`mailto:${siteConfig.email}`}
-                className="mt-5 grid gap-4"
-                encType="text/plain"
-                method="post"
-              >
-                <div className="grid gap-4 md:grid-cols-2">
-                  <input
-                    className="h-12 rounded-md border border-input px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    name="first_name"
-                    placeholder="First Name"
-                    type="text"
-                  />
-                  <input
-                    className="h-12 rounded-md border border-input px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    name="last_name"
-                    placeholder="Last Name"
-                    type="text"
-                  />
-                </div>
-                <input
-                  className="h-12 rounded-md border border-input px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  name="email"
-                  placeholder="Email Address"
-                  type="email"
-                />
-                <input
-                  className="h-12 rounded-md border border-input px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  name="subject"
-                  placeholder="Subject"
-                  type="text"
-                />
-                <textarea
-                  className="min-h-32 rounded-md border border-input p-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  name="message"
-                  placeholder="Your Message"
-                />
-                <Button className="w-fit" type="submit">
-                  <Send className="h-4 w-4" />
-                  Submit Message
-                </Button>
-              </form>
+              <ContactForm />
             </div>
           </div>
 
@@ -343,7 +305,7 @@ export default function ContactPage() {
                 <div className="mt-5 grid gap-4 text-sm leading-6 text-brand-ink">
                   <p className="flex gap-3">
                     <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" />
-                    University of Malawi Medical Scheme
+                    University of Malawi Central Office, University Office
                   </p>
                   <p className="flex gap-3">
                     <Mail className="mt-0.5 h-5 w-5 shrink-0 text-brand-blue" />
@@ -364,13 +326,36 @@ export default function ContactPage() {
                     Find us in Zomba
                   </h2>
                 </div>
-                <iframe
-                  className="h-72 w-full border-0"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=35.3005%2C-15.4025%2C35.3405%2C-15.3625&layer=mapnik&marker=-15.3825%2C35.3205"
-                  title="Map showing UNIMED office location in Zomba"
-                />
+                <Link
+                  aria-label="Get directions to the UNIMED office in Zomba"
+                  className="group relative block h-72 overflow-hidden bg-secondary"
+                  href={directionsUrl}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,75,164,0.09)_1px,transparent_1px),linear-gradient(0deg,rgba(8,75,164,0.09)_1px,transparent_1px)] bg-[size:38px_38px]" />
+                  <div className="absolute -left-12 top-20 h-12 w-[560px] rotate-12 rounded-full bg-white shadow-sm" />
+                  <div className="absolute left-10 top-10 h-10 w-[440px] -rotate-[18deg] rounded-full bg-white/90 shadow-sm" />
+                  <div className="absolute left-24 top-40 h-9 w-[360px] rotate-[35deg] rounded-full bg-white/90 shadow-sm" />
+                  <div className="absolute bottom-8 right-10 h-24 w-36 rounded-md bg-brand-blue/10" />
+                  <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-blue text-white shadow-soft ring-8 ring-brand-blue/15 transition group-hover:scale-105">
+                      <MapPin className="h-7 w-7" />
+                    </div>
+                    <div className="mt-3 rounded-md bg-white px-4 py-2 text-center shadow-soft">
+                      <p className="text-sm font-black text-brand-navy">
+                        UNIMED Office
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-brand-ink">
+                        University of Malawi Central Office
+                      </p>
+                    </div>
+                  </div>
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-md bg-white/95 px-4 py-3 text-sm font-black text-brand-blue shadow-soft">
+                    <span>Get directions</span>
+                    <Navigation className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </div>
+                </Link>
               </CardContent>
             </Card>
           </aside>
