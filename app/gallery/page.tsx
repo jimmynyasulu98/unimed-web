@@ -60,16 +60,7 @@ const highlights = [
 ];
 
 const faqs = [
-  {
-    question: "How often is the gallery updated?",
-    answer:
-      "The gallery is updated as new UNIMED activities, outreach moments and member service highlights become available."
-  },
-  {
-    question: "Can I download photos from the gallery?",
-    answer:
-      "Please contact UNIMED for any official photo requests, usage permissions or media support."
-  },
+  
   {
     question: "Can I submit photos for UNIMED gallery?",
     answer:

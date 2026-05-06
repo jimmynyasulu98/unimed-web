@@ -26,9 +26,9 @@ export type ServiceProvider = {
 };
 
 export const serviceProviderPdfLinks: Record<ProviderRegion, string> = {
-  "Southern Region": "/wp-content/uploads/2024/12/Southen-Region-Service-Providers-2024-2025.pdf",
-  "Central Region": "/wp-content/uploads/2024/12/Central-Region-Service-Providers-2024-2025.pdf",
-  "Northern Region": "/wp-content/uploads/2024/12/Northern-Region-Service-Provider-2024-2025.pdf"
+  "Southern Region": "/downloads/Southern-Region-Service-Providers-2024-2025.pdf",
+  "Central Region": "/downloads/Central-Region-Service-Providers-2024-2025.pdf",
+  "Northern Region": "/downloads/Northern-Region-Service-Providers-2024-2025.pdf"
 };
 
 export const serviceProviders: ServiceProvider[] = [

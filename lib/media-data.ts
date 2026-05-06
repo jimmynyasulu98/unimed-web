@@ -38,7 +38,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Member Services",
     date: "2024-05-15",
     image:
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80",
+      "/images/slider-clinic-1.jpg",
     alt: "Healthcare worker consulting a member at a desk"
   },
   {
@@ -46,7 +46,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Student Cover",
     date: "2024-05-10",
     image:
-      "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80",
+      "/images/nrc-students-at-clinic.jpg",
     alt: "Students gathered outside near a clinic sign"
   },
   {
@@ -54,47 +54,25 @@ export const galleryItems: GalleryItem[] = [
     category: "Retirees",
     date: "2024-04-28",
     image:
-      "https://images.unsplash.com/photo-1581579186913-45ac3e6efe93?auto=format&fit=crop&w=900&q=80",
+      "/images/retiree-1.jpg",
     alt: "Retired member standing confidently near an office"
   },
-  {
-    title: "Member consultation at UNIMED office",
-    category: "Member Services",
-    date: "2024-04-22",
-    image:
-      "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=900&q=80",
-    alt: "Nurse consulting a patient at a clinic desk"
-  },
-  {
-    title: "Welcoming members at UNIMED reception",
-    category: "Office",
-    date: "2024-04-12",
-    image:
-      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80",
-    alt: "Reception desk helping a healthcare member"
-  },
+
   {
     title: "Health outreach during Wellness Week",
     category: "Events",
     date: "2024-04-05",
     image:
-      "https://images.unsplash.com/photo-1576765607924-40ae6b0e0336?auto=format&fit=crop&w=900&q=80",
+      "/images/wellness-week-outreach.jpg",
     alt: "Healthcare outreach event under a tent"
   },
-  {
-    title: "Partner hospital support in action",
-    category: "Scheme Activities",
-    date: "2024-03-29",
-    image:
-      "https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&w=900&q=80",
-    alt: "Doctor speaking with a patient in a hospital corridor"
-  },
+ 
   {
     title: "UNIMED awareness session with university staff",
     category: "University Outreach",
     date: "2024-03-20",
     image:
-      "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=900&q=80",
+      "/images/university-outreach.jpg",
     alt: "University staff gathered for an awareness session"
   }
 ];
