@@ -54,7 +54,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Retirees",
     date: "2024-04-28",
     image:
-      "/images/retiree-1.jpg",
+      "/images/retiree.jpg",
     alt: "Retired member standing confidently near an office"
   },
 
@@ -76,7 +76,6 @@ export const galleryItems: GalleryItem[] = [
     alt: "University staff gathered for an awareness session"
   }
 ];
-
 export const announcementItems: AnnouncementItem[] = [
   {
     title: "Suspension of MASM Clinics and notice of new Service Providers",
