@@ -38,7 +38,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Member Services",
     date: "2024-05-15",
     image:
-      "/images/slider-clinic-1.jpg",
+      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143639/UNIMA-CONNECT-WITH-EXCELLENCE-528_mhvpg0.jpg",
     alt: "Healthcare worker consulting a member at a desk"
   },
   {
@@ -46,7 +46,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Student Cover",
     date: "2024-05-10",
     image:
-      "/images/nrc-students-at-clinic.jpg",
+      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143637/nrc-students-at-clinic_huuhby.jpg",
     alt: "Students gathered outside near a clinic sign"
   },
   {
@@ -54,7 +54,7 @@ export const galleryItems: GalleryItem[] = [
     category: "Retirees",
     date: "2024-04-28",
     image:
-      "/images/retiree.jpg",
+      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143637/retiree_wy7hzc.jpg",
     alt: "Retired member standing confidently near an office"
   },
 

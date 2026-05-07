@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronDown,
   Download,
+  Megaphone,
   Search,
   Star
 } from "lucide-react";
@@ -108,8 +109,8 @@ export function AnnouncementsDirectory({
           className="mt-6 grid gap-5 rounded-md border bg-secondary/70 p-5 shadow-none md:grid-cols-[280px_1fr] md:items-center"
           id={getAnnouncementId(featured)}
         >
-          {featured.image ? (
-            <div className="relative aspect-[16/9] overflow-hidden rounded-md md:aspect-[4/3]">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-md md:aspect-[4/3]">
+            {featured.image ? (
               <Image
                 alt={featured.title}
                 className="object-cover"
@@ -117,12 +118,24 @@ export function AnnouncementsDirectory({
                 sizes="(min-width: 768px) 280px, 100vw"
                 src={featured.image}
               />
-              <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-md bg-brand-blue px-3 py-2 text-xs font-black text-white">
-                <Star className="h-3.5 w-3.5 fill-current" />
-                Featured
-              </span>
-            </div>
-          ) : null}
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center bg-gradient-to-br from-brand-blue via-brand-navy to-brand-blue p-6 text-center text-white">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/25 bg-white/12">
+                  <Megaphone className="h-10 w-10" />
+                </div>
+                <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-brand-gold">
+                  UNIMED Notice
+                </p>
+                <p className="mt-2 max-w-44 text-sm font-bold leading-5 text-white/82">
+                  Official announcement and member update
+                </p>
+              </div>
+            )}
+            <span className="absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-md bg-brand-blue px-3 py-2 text-xs font-black text-white">
+              <Star className="h-3.5 w-3.5 fill-current" />
+              Featured
+            </span>
+          </div>
           <AnnouncementCopy featured item={featured} />
         </article>
       ) : null}
