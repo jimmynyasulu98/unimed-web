@@ -97,7 +97,7 @@ export function DownloadsDirectory() {
                 {item.fileType}
               </span>
               <Button asChild className="lg:justify-self-end" variant="outline">
-                <Link href={item.href}>
+                <Link href={`/download/${slugify(item.title)}`}>
                   <Download className="h-4 w-4 text-brand-gold" />
                   Download
                 </Link>

@@ -356,3 +356,37 @@ model ContactSubmission {
   @@index([email])
   @@map("contact_submissions")
 }
+
+model PageView {
+  id          String   @id @default(uuid())
+  path        String
+  countryCode String?  @map("country_code")
+  visitorHash String?  @map("visitor_hash")
+  sessionHash String?  @map("session_hash")
+  referrer    String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([path, createdAt])
+  @@index([countryCode, createdAt])
+  @@index([createdAt])
+  @@map("page_views")
+}
+
+model DownloadClick {
+  id          String   @id @default(uuid())
+  title       String
+  slug        String?
+  href        String
+  countryCode String?  @map("country_code")
+  visitorHash String?  @map("visitor_hash")
+  sessionHash String?  @map("session_hash")
+  referrer    String?
+  userAgent   String?  @map("user_agent")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([slug, createdAt])
+  @@index([countryCode, createdAt])
+  @@index([createdAt])
+  @@map("download_clicks")
+}

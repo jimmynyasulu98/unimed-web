@@ -23,10 +23,12 @@ import {
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { DashboardAnalyticsPanel } from "@/components/dashboard-analytics-panel";
 import { DashboardProfileMenu } from "@/components/dashboard-profile-menu";
 import { DashboardSidebarToggle } from "@/components/dashboard-sidebar-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getAnalyticsSummary, type AnalyticsSummary } from "@/lib/analytics";
 import { requireDashboardUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -56,6 +58,7 @@ type DashboardData = {
     date: string;
     tone: "blue" | "green" | "purple" | "gold";
   }>;
+  analytics: AnalyticsSummary;
 };
 
 const sidebarItems = [
@@ -156,14 +159,6 @@ export default async function DashboardPage() {
       icon: BriefcaseBusiness
     }
   ];
-  const performance = [
-    ["Announcements", data.announcements, "+20%", 52, Megaphone],
-    ["Service Providers", `${data.providers}${data.providers >= 100 ? "+" : ""}`, "+12%", 76, Stethoscope],
-    ["Downloads", data.downloads, "+8%", 58, Download],
-    ["Gallery Photos", data.galleryPhotos, "+16%", 69, ImageIcon],
-    ["Vacancies", data.vacancies, "0%", 14, BriefcaseBusiness]
-  ] as const;
-
   return (
     <div className="min-h-screen bg-[#f6f9fd] text-brand-navy">
       <aside className="dashboard-sidebar fixed inset-y-0 left-0 z-30 hidden w-72 bg-brand-navy text-white transition-all duration-300 xl:block">
@@ -351,31 +346,8 @@ export default async function DashboardPage() {
               </div>
             </DashboardPanel>
 
-            <DashboardPanel action="View Analytics" title="Content Performance">
-              <div className="grid gap-3">
-                {performance.map(([label, value, change, width, Icon]) => (
-                  <div className="grid grid-cols-[36px_1fr_auto] items-center gap-3" key={label}>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-md border">
-                      <Icon className="h-4 w-4 text-brand-blue" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between gap-3">
-                        <p className="text-xs font-semibold">{label}</p>
-                      </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                        <div
-                          className="h-full rounded-full bg-brand-blue"
-                          style={{ width: `${width}%` }}
-                        />
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-black">{value}</p>
-                      <p className="text-[11px] font-semibold text-green-600">{change}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <DashboardPanel action="Last 30 Days" title="Website Analytics">
+              <DashboardAnalyticsPanel initialSummary={data.analytics} />
             </DashboardPanel>
           </section>
 
@@ -527,7 +499,8 @@ async function getDashboardData(): Promise<DashboardData> {
       vacancies,
       recentAnnouncements,
       recentDownloads,
-      recentGallery
+      recentGallery,
+      analytics
     ] = await Promise.all([
       prisma.cover.count({ where: { published: true } }),
       prisma.serviceProvider.count({ where: { published: true } }),
@@ -552,7 +525,8 @@ async function getDashboardData(): Promise<DashboardData> {
         orderBy: { startsAt: "desc" },
         take: 1,
         select: { title: true, startsAt: true }
-      })
+      }),
+      getAnalyticsSummary()
     ]);
 
     return {
@@ -562,6 +536,7 @@ async function getDashboardData(): Promise<DashboardData> {
       downloads,
       galleryPhotos,
       vacancies,
+      analytics,
       recentUpdates: [
         ...recentAnnouncements.map((item) => ({
           type: mapAnnouncementCategory(item.category),
@@ -594,6 +569,17 @@ async function getDashboardData(): Promise<DashboardData> {
       downloads: 25,
       galleryPhotos: 48,
       vacancies: 0,
+      analytics: {
+        todayPageViews: 0,
+        weekPageViews: 0,
+        monthPageViews: 0,
+        downloadClicks: 0,
+        topCountries: [],
+        selectedMonth: new Date().toISOString().slice(0, 7),
+        selectedYear: new Date().getUTCFullYear(),
+        dailyPageViews: [],
+        monthlyPageViews: []
+      },
       recentUpdates: [
         {
           type: "Announcement",

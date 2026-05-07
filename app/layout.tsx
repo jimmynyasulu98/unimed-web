@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { SiteShell } from "@/components/site-shell";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
@@ -74,6 +75,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <SiteShell>{children}</SiteShell>
+        <AnalyticsTracker />
       </body>
     </html>
   );
