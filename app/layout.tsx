@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   description: "UNIMED provides comprehensive healthcare services to staff, students, and dependents across University of Malawi member institutions including UNIMA, LUANAR, MUBAS, and KUHeS. Access medical schemes, departments, and support.",
   keywords: ["UNIMED", "University of Malawi", "medical scheme", "healthcare", "UNIMA", "LUANAR", "MUBAS", "KUHeS", "student health", "staff benefits"],
   authors: [{ name: siteConfig.name }],
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png"
+  },
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.fullName}`,
     description: "Comprehensive healthcare for the UNIMA community. Covering staff, students, and dependents across member universities.",
