@@ -575,6 +575,7 @@ async function getDashboardData(): Promise<DashboardData> {
         monthPageViews: 0,
         downloadClicks: 0,
         topCountries: [],
+        topPages: [],
         selectedMonth: new Date().toISOString().slice(0, 7),
         selectedYear: new Date().getUTCFullYear(),
         dailyPageViews: [],

@@ -71,6 +71,10 @@ export function DashboardAnalyticsPanel({
     1,
     ...summary.monthlyPageViews.map((item) => item.views)
   );
+  const maxPageViews = Math.max(
+    1,
+    ...summary.topPages.map((item) => item.views)
+  );
 
   return (
     <div className="grid gap-3">
@@ -168,6 +172,37 @@ export function DashboardAnalyticsPanel({
               <span className="text-right font-black">{item.views}</span>
             </div>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <p className="text-xs font-black text-brand-navy">
+          Page Views by Page - {formatMonthLabel(selectedMonth)}
+        </p>
+        <div className="mt-2 grid max-h-40 gap-1.5 overflow-y-auto pr-1">
+          {summary.topPages.length ? (
+            summary.topPages.map((item) => (
+              <div
+                className="grid grid-cols-[minmax(0,1fr)_70px_34px] items-center gap-2 text-[11px]"
+                key={item.path}
+              >
+                <span className="truncate font-bold text-muted-foreground">
+                  {item.path}
+                </span>
+                <span className="h-1.5 overflow-hidden rounded-full bg-border">
+                  <span
+                    className="block h-full rounded-full bg-brand-blue"
+                    style={{ width: `${(item.views / maxPageViews) * 100}%` }}
+                  />
+                </span>
+                <span className="text-right font-black">{item.views}</span>
+              </div>
+            ))
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              No page views for this month yet.
+            </p>
+          )}
         </div>
       </div>
 

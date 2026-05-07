@@ -21,6 +21,7 @@ export type AnalyticsSummary = {
   monthPageViews: number;
   downloadClicks: number;
   topCountries: Array<{ country: string; views: number }>;
+  topPages: Array<{ path: string; views: number }>;
   selectedMonth: string;
   selectedYear: number;
   dailyPageViews: Array<{ date: string; day: number; views: number }>;
@@ -132,6 +133,7 @@ export async function getAnalyticsSummary(options?: {
     monthPageViews,
     downloadClicks,
     countryGroups,
+    pageGroups,
     dailyRows,
     monthlyRows
   ] = await Promise.all([
@@ -145,6 +147,18 @@ export async function getAnalyticsSummary(options?: {
       _count: { _all: true },
       orderBy: { _count: { countryCode: "desc" } },
       take: 5
+    }),
+    prisma.pageView.groupBy({
+      by: ["path"],
+      where: {
+        createdAt: {
+          gte: monthStart,
+          lt: monthEnd
+        }
+      },
+      _count: { _all: true },
+      orderBy: { _count: { path: "desc" } },
+      take: 12
     }),
     prisma.$queryRaw<Array<{ day: Date; views: bigint }>>`
       SELECT date_trunc('day', created_at) AS day, COUNT(*)::bigint AS views
@@ -169,6 +183,10 @@ export async function getAnalyticsSummary(options?: {
     downloadClicks,
     topCountries: countryGroups.map((item) => ({
       country: item.countryCode || "Unknown",
+      views: item._count._all
+    })),
+    topPages: pageGroups.map((item) => ({
+      path: item.path,
       views: item._count._all
     })),
     selectedMonth,
