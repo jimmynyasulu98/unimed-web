@@ -46,6 +46,17 @@ export function ContactForm() {
     ...clientErrors
   };
 
+  if (state.status === "success") {
+    return (
+      <div
+        className="mt-5 rounded-md border border-green-200 bg-green-50 px-5 py-4 text-sm font-semibold leading-6 text-green-700"
+        role="status"
+      >
+        {state.message}
+      </div>
+    );
+  }
+
   return (
     <form
       action={formAction}
@@ -147,11 +158,7 @@ export function ContactForm() {
       </FieldError>
       {state.message ? (
         <p
-          className={`rounded-md border px-4 py-3 text-sm font-semibold ${
-            state.status === "success"
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-red-200 bg-red-50 text-red-700"
-          }`}
+          className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
           role="status"
         >
           {state.message}

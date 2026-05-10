@@ -1,5 +1,5 @@
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://unimed.unima.ac.mw"
+  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000" //"https://unimed.unima.ac.mw" // "https://localhost:3000"
 ).replace(/\/$/, "");
 
 export const siteConfig = {

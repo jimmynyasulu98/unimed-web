@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { Mail, LockKeyhole, LogIn } from "lucide-react";
 import { loginAction, type LoginState } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,15 @@ export function LoginForm() {
       </label>
 
       <label className="grid gap-2 text-sm font-bold text-brand-ink">
-        Password
+        <span className="flex items-center justify-between gap-3">
+          Password
+          <Link
+            className="text-xs font-black text-brand-blue hover:text-brand-gold"
+            href="/forgot-password"
+          >
+            Forgot password?
+          </Link>
+        </span>
         <span className="relative">
           <LockKeyhole className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input

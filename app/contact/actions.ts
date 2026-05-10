@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { sendContactNotification } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 
 export type ContactFormState = {
@@ -13,6 +14,9 @@ type ContactField = "firstName" | "lastName" | "email" | "subject" | "message";
 
 const defaultErrorMessage =
   "Please review the highlighted fields and try again.";
+const emailCooldownSeconds = 30;
+const ipWindowSeconds = 60;
+const ipWindowLimit = 5;
 
 const fieldLimits: Record<ContactField, number> = {
   firstName: 80,
@@ -75,6 +79,25 @@ export async function submitContactMessage(
 
   try {
     const requestHeaders = await headers();
+    const ipAddress = getClientIp(requestHeaders);
+    const userAgent = truncateForStorage(
+      requestHeaders.get("user-agent") || undefined,
+      500
+    );
+    const rateLimitMessage = await getRateLimitMessage(
+      values.email,
+      ipAddress
+    );
+
+    if (rateLimitMessage) {
+      return {
+        status: "error",
+        message: rateLimitMessage,
+        fieldErrors: {
+          email: rateLimitMessage
+        }
+      };
+    }
 
     await prisma.contactSubmission.create({
       data: {
@@ -83,12 +106,19 @@ export async function submitContactMessage(
         email: values.email.toLowerCase(),
         subject: values.subject,
         message: values.message,
-        ipAddress: getClientIp(requestHeaders),
-        userAgent: truncateForStorage(
-          requestHeaders.get("user-agent") || undefined,
-          500
-        )
+        ipAddress,
+        userAgent
       }
+    });
+
+    await sendContactNotification({
+      firstName: values.firstName,
+      lastName: values.lastName,
+      email: values.email.toLowerCase(),
+      subject: values.subject,
+      message: values.message
+    }).catch((error) => {
+      console.error("Failed to send contact notification email", error);
     });
 
     return {
@@ -103,6 +133,55 @@ export async function submitContactMessage(
         "We could not save your message right now. Please try again or contact UNIMED directly."
     };
   }
+}
+
+async function getRateLimitMessage(email: string, ipAddress?: string) {
+  const emailWindowStart = new Date(Date.now() - emailCooldownSeconds * 1000);
+  const recentEmailSubmission = await prisma.contactSubmission.findFirst({
+    where: {
+      email: email.toLowerCase(),
+      createdAt: {
+        gte: emailWindowStart
+      }
+    },
+    select: {
+      createdAt: true
+    },
+    orderBy: {
+      createdAt: "desc"
+    }
+  });
+
+  if (recentEmailSubmission) {
+    const retryAt =
+      recentEmailSubmission.createdAt.getTime() + emailCooldownSeconds * 1000;
+    const retrySeconds = Math.max(
+      1,
+      Math.ceil((retryAt - Date.now()) / 1000)
+    );
+
+    return `Please wait ${retrySeconds} seconds before sending another message from this email address.`;
+  }
+
+  if (!ipAddress) {
+    return null;
+  }
+
+  const ipWindowStart = new Date(Date.now() - ipWindowSeconds * 1000);
+  const recentIpSubmissions = await prisma.contactSubmission.count({
+    where: {
+      ipAddress,
+      createdAt: {
+        gte: ipWindowStart
+      }
+    }
+  });
+
+  if (recentIpSubmissions >= ipWindowLimit) {
+    return "Too many messages were sent recently. Please wait a minute before trying again.";
+  }
+
+  return null;
 }
 
 function validateContactValues(values: Record<ContactField, string>) {

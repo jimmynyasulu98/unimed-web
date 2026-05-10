@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ChevronDown, LogOut } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, KeyRound, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/login/actions";
 import type { AuthUser } from "@/lib/auth";
 
@@ -35,7 +36,16 @@ export function DashboardProfileMenu({ user }: { user: AuthUser }) {
             {user.email}
           </p>
         </div>
-        <form action={logoutAction} className="p-2">
+        <div className="p-2">
+          <Link
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-bold text-brand-navy transition hover:bg-secondary"
+            href="/dashboard/change-password"
+          >
+            <KeyRound className="h-4 w-4" />
+            Change Password
+          </Link>
+        </div>
+        <form action={logoutAction} className="border-t p-2">
           <button
             className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-bold text-red-700 transition hover:bg-red-50"
             type="submit"
