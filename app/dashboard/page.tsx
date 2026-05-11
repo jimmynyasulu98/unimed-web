@@ -67,7 +67,7 @@ const sidebarItems = [
   { label: "Schemes / Covers", href: "/schemes", icon: ShieldCheck },
   { label: "Service Providers", href: "/service-providers", icon: Stethoscope },
   { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
-  { label: "Media", href: "/gallery", icon: ImageIcon },
+  { label: "Media", href: "/dashboard/gallery", icon: ImageIcon },
   { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
   { label: "Downloads", href: "/dashboard/downloads", icon: Download },
   { label: "Contacts", href: "/contact", icon: Headphones },
@@ -79,7 +79,7 @@ const quickActions = [
   { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
   { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/service-providers" },
-  { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/gallery" }
+  { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/dashboard/gallery/new" }
 ];
 
 const months = [
@@ -148,7 +148,7 @@ export default async function DashboardPage() {
       label: "Gallery Photos",
       value: data.galleryPhotos,
       suffix: "",
-      href: "/gallery",
+      href: "/dashboard/gallery",
       icon: ImageIcon
     },
     {

@@ -18,7 +18,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { GalleryDirectory } from "@/components/gallery-directory";
-import { galleryItems } from "@/lib/media-data";
+import {
+  galleryItems as fallbackGalleryItems,
+  type GalleryItem,
+  type MediaCategory
+} from "@/lib/media-data";
+import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const pageTitle = "Gallery | UNIMED";
@@ -73,30 +78,34 @@ const faqs = [
   }
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "ImageGallery",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": absoluteUrl("/gallery"),
-    "image": galleryItems.map((item) => item.image)
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  }
-];
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  const galleryItems = await getGalleryItems();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ImageGallery",
+      "name": pageTitle,
+      "description": pageDescription,
+      "url": absoluteUrl("/gallery"),
+      "image": galleryItems.map((item) => item.image)
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  ];
+
   return (
     <>
       <script
@@ -150,7 +159,7 @@ export default function GalleryPage() {
         </div>
       </section>
 
-      <GalleryDirectory />
+      <GalleryDirectory items={galleryItems} />
 
       <section className="container pb-10">
         <div className="grid gap-6 rounded-md bg-secondary p-7 md:grid-cols-[1fr_auto] md:items-center">
@@ -204,4 +213,56 @@ export default function GalleryPage() {
       </section>
     </>
   );
+}
+
+async function getGalleryItems(): Promise<GalleryItem[]> {
+  try {
+    const events = await prisma.event.findMany({
+      where: {
+        published: true,
+        imageUrl: {
+          not: null
+        }
+      },
+      orderBy: [
+        {
+          startsAt: "desc"
+        },
+        {
+          title: "asc"
+        }
+      ],
+      select: {
+        title: true,
+        category: true,
+        startsAt: true,
+        imageUrl: true,
+        altText: true
+      }
+    });
+
+    return events.map((event) => ({
+      title: event.title,
+      category: mapEventCategory(event.category),
+      date: event.startsAt.toISOString(),
+      image: event.imageUrl || "",
+      alt: event.altText || event.title
+    }));
+  } catch {
+    return fallbackGalleryItems;
+  }
+}
+
+function mapEventCategory(value: string): MediaCategory {
+  const categories: Record<string, MediaCategory> = {
+    MEMBER_SERVICES: "Member Services",
+    STUDENT_COVER: "Student Cover",
+    RETIREES: "Retirees",
+    EVENTS: "Events",
+    OFFICE: "Office",
+    SCHEME_ACTIVITIES: "Scheme Activities",
+    UNIVERSITY_OUTREACH: "University Outreach"
+  };
+
+  return categories[value] || "Events";
 }

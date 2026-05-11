@@ -4,7 +4,11 @@ import { CalendarDays, ChevronDown, Search } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 import { MediaFilterButton } from "@/components/media-filter-button";
-import { galleryItems, type MediaCategory } from "@/lib/media-data";
+import {
+  galleryItems as fallbackGalleryItems,
+  type GalleryItem,
+  type MediaCategory
+} from "@/lib/media-data";
 
 const categories: Array<MediaCategory | "All Photos"> = [
   "All Photos",
@@ -12,10 +16,16 @@ const categories: Array<MediaCategory | "All Photos"> = [
   "Student Cover",
   "Retirees",
   "Events",
-  "Office"
+  "Office",
+  "Scheme Activities",
+  "University Outreach"
 ];
 
-export function GalleryDirectory() {
+export function GalleryDirectory({
+  items = fallbackGalleryItems
+}: {
+  items?: GalleryItem[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] =
     useState<MediaCategory | "All Photos">("All Photos");
@@ -24,7 +34,7 @@ export function GalleryDirectory() {
   const filteredItems = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
 
-    return galleryItems
+    return items
       .filter((item) => {
         const searchable = [item.title, item.category, item.date]
           .join(" ")
@@ -41,7 +51,7 @@ export function GalleryDirectory() {
 
         return sort === "recent" ? second - first : first - second;
       });
-  }, [category, query, sort]);
+  }, [category, items, query, sort]);
 
   return (
     <section className="container pb-10">
@@ -61,7 +71,7 @@ export function GalleryDirectory() {
         {filteredItems.map((item) => (
           <article
             className="overflow-hidden rounded-md border bg-white shadow-none transition hover:-translate-y-1 hover:shadow-soft"
-            key={item.title}
+            key={`${item.title}-${item.date}`}
           >
             <div className="relative aspect-[4/3]">
               <Image
