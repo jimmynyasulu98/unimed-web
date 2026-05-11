@@ -39,9 +39,8 @@ const announcements = [
     excerpt:
       "Find the attached document for your attention. UNIMED remains committed to ensuring quality healthcare services for all members.",
     featured: true,
-    imageUrl:
-      "",
-    documentUrl: "https://l1kcazi8o1fhvk3i.public.blob.vercel-storage.com/susoension%20of%20masm.pdf"
+    imageUrl: "",
+    documentUrl: "/documents/Covers-Benefits-Exclusions.pdf"
   },
   {
     title: "Notice for new service providers",
@@ -50,7 +49,7 @@ const announcements = [
     publishedAt: new Date("2024-01-15"),
     excerpt:
       "We are pleased to announce the addition of new service providers. Find the attached document for more details.",
-    documentUrl: "https://l1kcazi8o1fhvk3i.public.blob.vercel-storage.com/New%20service%20providers.pdf"
+    documentUrl: "/documents/Central Region Service Providers.pdf"
   },
   {
     title: "Adjustments of UNIMED card replacement fees",

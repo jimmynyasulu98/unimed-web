@@ -66,7 +66,7 @@ const sidebarItems = [
   { label: "Home Content", href: "/", icon: Home },
   { label: "Schemes / Covers", href: "/schemes", icon: ShieldCheck },
   { label: "Service Providers", href: "/service-providers", icon: Stethoscope },
-  { label: "Announcements", href: "/announcements", icon: Megaphone },
+  { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
   { label: "Media", href: "/gallery", icon: ImageIcon },
   { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
   { label: "Downloads", href: "/downloads", icon: Download },
@@ -76,7 +76,7 @@ const sidebarItems = [
 ];
 
 const quickActions = [
-  { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/announcements" },
+  { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
   { label: "Upload Download", icon: Upload, tone: "green", href: "/downloads" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/service-providers" },
   { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/gallery" }
@@ -134,7 +134,7 @@ export default async function DashboardPage() {
       label: "Announcements",
       value: data.announcements,
       suffix: "",
-      href: "/announcements",
+      href: "/dashboard/announcements",
       icon: Megaphone
     },
     {
@@ -251,10 +251,12 @@ export default async function DashboardPage() {
                 3
               </span>
             </button>
-            <Button size="sm" variant="gold">
-              <Plus className="h-4 w-4" />
-              Add New
-              <ChevronDown className="h-4 w-4" />
+            <Button asChild size="sm" variant="gold">
+              <Link href="/dashboard/announcements/new">
+                <Plus className="h-4 w-4" />
+                Add New
+                <ChevronDown className="h-4 w-4" />
+              </Link>
             </Button>
             <DashboardProfileMenu user={user} />
           </div>
@@ -292,6 +294,7 @@ export default async function DashboardPage() {
           <section className="grid gap-4 xl:grid-cols-[1.08fr_0.86fr_1.15fr]">
             <DashboardPanel
               action="View All Updates"
+              actionHref="/dashboard/announcements"
               title="Recent Updates"
             >
               <div className="grid gap-2.5">
@@ -460,10 +463,12 @@ export default async function DashboardPage() {
 
 function DashboardPanel({
   action,
+  actionHref,
   children,
   title
 }: {
   action?: string;
+  actionHref?: string;
   children: ReactNode;
   title: string;
 }) {
@@ -472,7 +477,15 @@ function DashboardPanel({
       <CardContent className="p-4">
         <div className="mb-3 flex items-center justify-between gap-4 border-b pb-3">
           <h2 className="text-base font-black">{title}</h2>
-          {action ? (
+          {action && actionHref ? (
+            <Link
+              className="inline-flex items-center gap-2 text-xs font-black text-brand-blue hover:text-brand-gold"
+              href={actionHref}
+            >
+              {action}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          ) : action ? (
             <button
               className="inline-flex items-center gap-2 text-xs font-black text-brand-blue hover:text-brand-gold"
               type="button"

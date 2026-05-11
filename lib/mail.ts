@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { getMailConfig } from "@/lib/infrastructure-config";
 
 type ContactMailInput = {
   firstName: string;
@@ -15,32 +16,29 @@ type PasswordResetMailInput = {
   expiresInMinutes: number;
 };
 
-const placeholderValues = new Set([
-  "",
-  "replace_with_mailtrap_user",
-  "replace_with_mailtrap_pass"
-]);
-
 export async function sendContactNotification(input: ContactMailInput) {
-  if (!isMailConfigured()) {
+  const mailConfig = getMailConfig();
+
+  if (!mailConfig.configured) {
     return {
       skipped: true
     };
   }
 
   const transporter = nodemailer.createTransport({
-    host: process.env.MAIL_HOST,
-    port: Number(process.env.MAIL_PORT || 2525),
+    host: mailConfig.host,
+    port: mailConfig.port,
+    secure: mailConfig.secure,
     auth: {
-      user: process.env.MAIL_USER,
-      pass: process.env.MAIL_PASS
+      user: mailConfig.user,
+      pass: mailConfig.pass
     }
   });
 
   await transporter.sendMail({
-    from: process.env.MAIL_FROM || "UNIMED Website <no-reply@unimed.mw>",
+    from: mailConfig.from,
     replyTo: input.email,
-    to: process.env.CONTACT_TO || "unimed@unima.mw",
+    to: mailConfig.contactTo,
     subject: `Website Contact: ${input.subject}`,
     text: [
       "New UNIMED website contact message",
@@ -70,25 +68,28 @@ export async function sendContactNotification(input: ContactMailInput) {
 }
 
 export async function sendPasswordResetEmail(input: PasswordResetMailInput) {
-  if (!isMailConfigured()) {
+  const mailConfig = getMailConfig();
+
+  if (!mailConfig.configured) {
     return {
       skipped: true
     };
   }
 
   const transporter = nodemailer.createTransport({
-    host: process.env.MAIL_HOST,
-    port: Number(process.env.MAIL_PORT || 2525),
+    host: mailConfig.host,
+    port: mailConfig.port,
+    secure: mailConfig.secure,
     auth: {
-      user: process.env.MAIL_USER,
-      pass: process.env.MAIL_PASS
+      user: mailConfig.user,
+      pass: mailConfig.pass
     }
   });
 
   const displayName = input.name || "UNIMED CMS user";
 
   await transporter.sendMail({
-    from: process.env.MAIL_FROM || "UNIMED Website <no-reply@unimed.mw>",
+    from: mailConfig.from,
     to: input.email,
     subject: "Reset your UNIMED CMS password",
     text: [
@@ -119,15 +120,6 @@ export async function sendPasswordResetEmail(input: PasswordResetMailInput) {
   return {
     skipped: false
   };
-}
-
-function isMailConfigured() {
-  return Boolean(
-    process.env.MAIL_HOST &&
-      process.env.MAIL_PORT &&
-      !placeholderValues.has(process.env.MAIL_USER || "") &&
-      !placeholderValues.has(process.env.MAIL_PASS || "")
-  );
 }
 
 function escapeHtml(value: string) {

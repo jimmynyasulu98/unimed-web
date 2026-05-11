@@ -419,6 +419,7 @@ function mapAnnouncementCategory(value: string): AnnouncementCategory {
     NOTICES: "Notices",
     SERVICE_PROVIDERS: "Service Providers",
     MEMBER_UPDATES: "Member Updates",
+    DOWNLOADS: "Downloads"
   };
 
   return categories[value] || "Notices";

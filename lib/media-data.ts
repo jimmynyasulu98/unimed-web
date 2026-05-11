@@ -37,24 +37,21 @@ export const galleryItems: GalleryItem[] = [
     title: "UNIMED member accessing medical services",
     category: "Member Services",
     date: "2024-05-15",
-    image:
-      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143639/UNIMA-CONNECT-WITH-EXCELLENCE-528_mhvpg0.jpg",
+    image: "/images/UNIMA-CONNECT-WITH-EXCELLENCE-528.jpg",
     alt: "Healthcare worker consulting a member at a desk"
   },
   {
     title: "LUANAR NRC campus students waiting for medical services",
     category: "Student Cover",
     date: "2024-05-10",
-    image:
-      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143637/nrc-students-at-clinic_huuhby.jpg",
+    image: "/images/nrc-students-at-clinic.jpg",
     alt: "Students gathered outside near a clinic sign"
   },
   {
     title: "A proud retiree under UNIMED cover",
     category: "Retirees",
     date: "2024-04-28",
-    image:
-      "https://res.cloudinary.com/dx0verqnd/image/upload/v1778143637/retiree_wy7hzc.jpg",
+    image: "/images/retiree.jpg",
     alt: "Retired member standing confidently near an office"
   },
 
