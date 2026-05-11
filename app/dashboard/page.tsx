@@ -69,7 +69,7 @@ const sidebarItems = [
   { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
   { label: "Media", href: "/gallery", icon: ImageIcon },
   { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
-  { label: "Downloads", href: "/downloads", icon: Download },
+  { label: "Downloads", href: "/dashboard/downloads", icon: Download },
   { label: "Contacts", href: "/contact", icon: Headphones },
   { label: "Users", href: "/dashboard", icon: Users },
   { label: "Settings", href: "/dashboard", icon: Settings }
@@ -77,7 +77,7 @@ const sidebarItems = [
 
 const quickActions = [
   { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
-  { label: "Upload Download", icon: Upload, tone: "green", href: "/downloads" },
+  { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/service-providers" },
   { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/gallery" }
 ];
@@ -141,7 +141,7 @@ export default async function DashboardPage() {
       label: "Downloads",
       value: data.downloads,
       suffix: "",
-      href: "/downloads",
+      href: "/dashboard/downloads",
       icon: Download
     },
     {

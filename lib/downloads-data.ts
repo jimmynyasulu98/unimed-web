@@ -9,9 +9,10 @@ export type DownloadCategory =
 
 export type DownloadItem = {
   title: string;
+  slug?: string;
   description: string;
   category: DownloadCategory;
-  fileType: "PDF";
+  fileType: string;
   href: string;
 };
 

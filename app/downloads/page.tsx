@@ -19,7 +19,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DownloadsDirectory } from "@/components/downloads-directory";
-import { downloadItems } from "@/lib/downloads-data";
+import {
+  downloadItems as fallbackDownloadItems,
+  type DownloadCategory,
+  type DownloadItem
+} from "@/lib/downloads-data";
+import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const pageTitle = "Downloads | UNIMED";
@@ -100,58 +105,62 @@ const faqs = [
   }
 ];
 
-const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": pageTitle,
-    "description": pageDescription,
-    "url": absoluteUrl("/downloads"),
-    "mainEntity": {
-      "@type": "ItemList",
-      "name": "UNIMED downloadable documents",
-      "itemListElement": downloadItems.map((item, index) => ({
-        "@type": "ListItem",
-        "position": index + 1,
-        "name": item.title,
-        "description": item.description,
-        "url": absoluteUrl(item.href)
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export default async function DownloadsPage() {
+  const downloadItems = await getDownloads();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": pageTitle,
+      "description": pageDescription,
+      "url": absoluteUrl("/downloads"),
+      "mainEntity": {
+        "@type": "ItemList",
+        "name": "UNIMED downloadable documents",
+        "itemListElement": downloadItems.map((item, index) => ({
+          "@type": "ListItem",
+          "position": index + 1,
+          "name": item.title,
+          "description": item.description,
+          "url": absoluteUrl(item.href)
+        }))
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": absoluteUrl("/")
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Downloads",
+          "item": absoluteUrl("/downloads")
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
       }))
     }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": absoluteUrl("/")
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Downloads",
-        "item": absoluteUrl("/downloads")
-      }
-    ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  }
-];
+  ];
 
-export default function DownloadsPage() {
   return (
     <>
       <script
@@ -183,7 +192,7 @@ export default function DownloadsPage() {
         </div>
       </section>
 
-      <DownloadsDirectory />
+      <DownloadsDirectory items={downloadItems} />
 
       <section className="container pb-10">
         <div className="grid gap-6 rounded-md bg-secondary p-7 md:grid-cols-[1fr_auto] md:items-center">
@@ -237,4 +246,55 @@ export default function DownloadsPage() {
       </section>
     </>
   );
+}
+
+async function getDownloads(): Promise<DownloadItem[]> {
+  try {
+    const downloads = await prisma.download.findMany({
+      where: {
+        published: true
+      },
+      orderBy: [
+        {
+          sortOrder: "asc"
+        },
+        {
+          title: "asc"
+        }
+      ],
+      select: {
+        title: true,
+        slug: true,
+        description: true,
+        category: true,
+        fileType: true,
+        href: true
+      }
+    });
+
+    return downloads.map((item) => ({
+      title: item.title,
+      slug: item.slug,
+      description: item.description,
+      category: mapDownloadCategory(item.category),
+      fileType: item.fileType,
+      href: item.href
+    }));
+  } catch {
+    return fallbackDownloadItems;
+  }
+}
+
+function mapDownloadCategory(value: string): DownloadCategory {
+  const categories: Record<string, DownloadCategory> = {
+    MEMBER_GUIDES: "Member Guides",
+    REGISTRATION: "Registration",
+    CLAIMS: "Claims",
+    PROVIDER_LISTS: "Provider Lists",
+    REPORTS: "Reports",
+    POLICIES: "Policies",
+    NEWSLETTERS: "Newsletters"
+  };
+
+  return categories[value] || "Member Guides";
 }

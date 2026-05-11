@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
   downloadItems,
   providerListDownloads,
+  type DownloadItem,
   type DownloadCategory
 } from "@/lib/downloads-data";
 import { MediaFilterButton } from "@/components/media-filter-button";
@@ -22,10 +23,16 @@ const categories: Array<DownloadCategory | "All Documents"> = [
   "Claims",
   "Provider Lists",
   "Member Guides",
-  "Reports"
+  "Reports",
+  "Policies",
+  "Newsletters"
 ];
 
-export function DownloadsDirectory() {
+export function DownloadsDirectory({
+  items = downloadItems
+}: {
+  items?: DownloadItem[];
+}) {
   const [query, setQuery] = useState("");
   const [category, setCategory] =
     useState<DownloadCategory | "All Documents">("All Documents");
@@ -33,7 +40,7 @@ export function DownloadsDirectory() {
   const filteredItems = useMemo(() => {
     const searchTerm = query.trim().toLowerCase();
 
-    return downloadItems.filter((item) => {
+    return items.filter((item) => {
       const searchable = [item.title, item.description, item.category]
         .join(" ")
         .toLowerCase();
@@ -43,7 +50,11 @@ export function DownloadsDirectory() {
         (!searchTerm || searchable.includes(searchTerm))
       );
     });
-  }, [category, query]);
+  }, [category, items, query]);
+
+  const providerListCount = items.filter(
+    (item) => item.category === "Provider Lists"
+  ).length;
 
   return (
     <section className="container pb-10" id="documents">
@@ -72,8 +83,8 @@ export function DownloadsDirectory() {
           {filteredItems.map((item, index) => (
             <article
               className="grid gap-4 px-4 py-4 lg:grid-cols-[64px_1fr_170px_130px_140px] lg:items-center"
-              id={slugify(item.title)}
-              key={item.title}
+              id={item.slug || slugify(item.title)}
+              key={item.slug || item.title}
             >
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-xs font-black text-brand-blue">
                 {index + 1}
@@ -97,7 +108,7 @@ export function DownloadsDirectory() {
                 {item.fileType}
               </span>
               <Button asChild className="lg:justify-self-end" variant="outline">
-                <Link href={`/download/${slugify(item.title)}`}>
+                <Link href={`/download/${item.slug || slugify(item.title)}`}>
                   <Download className="h-4 w-4 text-brand-gold" />
                   Download
                 </Link>
@@ -113,7 +124,7 @@ export function DownloadsDirectory() {
       </div>
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
-        Provider list downloads available: {providerListDownloads.length}.
+        Provider list downloads available: {providerListCount || providerListDownloads.length}.
       </p>
     </section>
   );

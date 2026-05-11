@@ -21,7 +21,9 @@ type RouteContext = {
 
 export async function GET(request: NextRequest, { params }: RouteContext) {
   const { slug } = await params;
-  const item = downloadItems.find((download) => slugify(download.title) === slug);
+  const item =
+    (await getDownload(slug)) ||
+    downloadItems.find((download) => (download.slug || slugify(download.title)) === slug);
 
   if (!item) {
     return NextResponse.redirect(new URL("/downloads", request.url));
@@ -65,6 +67,23 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   }
 
   return response;
+}
+
+async function getDownload(slug: string) {
+  try {
+    return await prisma.download.findFirst({
+      where: {
+        slug,
+        published: true
+      },
+      select: {
+        title: true,
+        href: true
+      }
+    });
+  } catch {
+    return null;
+  }
 }
 
 function slugify(value: string) {
