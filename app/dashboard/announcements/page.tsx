@@ -10,6 +10,8 @@ import {
   Pencil,
   Plus
 } from "lucide-react";
+import { deleteAnnouncementAction } from "@/app/dashboard/announcements/actions";
+import { DeleteConfirmButton } from "@/components/delete-confirm-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireDashboardUser } from "@/lib/auth";
@@ -151,6 +153,12 @@ export default async function DashboardAnnouncementsPage() {
                         </Link>
                       </Button>
                     ) : null}
+                    <DeleteConfirmButton
+                      action={deleteAnnouncementAction}
+                      id={announcement.id}
+                      itemName={announcement.title}
+                      title="Delete announcement?"
+                    />
                   </div>
                 </article>
               ))}

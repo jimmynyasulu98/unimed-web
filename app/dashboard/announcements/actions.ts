@@ -155,6 +155,33 @@ export async function updateAnnouncementAction(
   redirect("/dashboard/announcements");
 }
 
+export async function deleteAnnouncementAction(formData: FormData) {
+  await requireDashboardUser();
+
+  const id = String(formData.get("id") || "").trim();
+
+  if (!id) {
+    redirect("/dashboard/announcements");
+  }
+
+  const existing = await prisma.announcement.findUnique({
+    where: { id },
+    select: {
+      slug: true
+    }
+  });
+
+  if (existing) {
+    await prisma.announcement.delete({
+      where: { id }
+    });
+
+    revalidateAnnouncementPaths(existing.slug);
+  }
+
+  redirect("/dashboard/announcements");
+}
+
 function getAnnouncementValues(formData: FormData): CreateAnnouncementState["values"] {
   return {
     title: cleanText(String(formData.get("title") || "")),

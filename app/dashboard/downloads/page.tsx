@@ -7,10 +7,10 @@ import {
   Eye,
   FileText,
   Pencil,
-  Plus,
-  Trash2
+  Plus
 } from "lucide-react";
 import { deleteDownloadAction } from "@/app/dashboard/downloads/actions";
+import { DeleteConfirmButton } from "@/components/delete-confirm-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { requireDashboardUser } from "@/lib/auth";
@@ -151,18 +151,12 @@ export default async function DashboardDownloadsPage() {
                         File
                       </Link>
                     </Button>
-                    <form action={deleteDownloadAction}>
-                      <input name="id" type="hidden" value={download.id} />
-                      <Button
-                        className="border-red-200 text-red-700 hover:bg-red-50"
-                        size="sm"
-                        type="submit"
-                        variant="outline"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </form>
+                    <DeleteConfirmButton
+                      action={deleteDownloadAction}
+                      id={download.id}
+                      itemName={download.title}
+                      title="Delete download?"
+                    />
                   </div>
                 </article>
               ))}
