@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import {
+  Archive,
   ArrowRight,
   Bell,
   BriefcaseBusiness,
+  CalendarDays,
   ChevronDown,
   Download,
   FileImage,
@@ -64,12 +66,14 @@ type DashboardData = {
 const sidebarItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, active: true },
   { label: "Home Content", href: "/", icon: Home },
-  { label: "Schemes / Covers", href: "/schemes", icon: ShieldCheck },
+  { label: "Schemes / Covers", href: "/dashboard/schemes", icon: ShieldCheck },
+  { label: "Financial Years", href: "/dashboard/financial-years", icon: CalendarDays },
   { label: "Service Providers", href: "/dashboard/service-providers", icon: Stethoscope },
   { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
   { label: "Media", href: "/dashboard/gallery", icon: ImageIcon },
   { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
   { label: "Downloads", href: "/dashboard/downloads", icon: Download },
+  { label: "File Storage", href: "/dashboard/storage", icon: Archive },
   { label: "Contacts", href: "/contact", icon: Headphones },
   { label: "Users", href: "/dashboard", icon: Users },
   { label: "Settings", href: "/dashboard", icon: Settings }
@@ -79,7 +83,8 @@ const quickActions = [
   { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
   { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/dashboard/service-providers/new" },
-  { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/dashboard/gallery/new" }
+  { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/dashboard/gallery/new" },
+  { label: "File Storage", icon: Archive, tone: "blue", href: "/dashboard/storage" }
 ];
 
 const months = [
@@ -120,7 +125,7 @@ export default async function DashboardPage() {
       label: "Schemes",
       value: data.schemes,
       suffix: "",
-      href: "/schemes",
+      href: "/dashboard/schemes",
       icon: ShieldCheck
     },
     {
