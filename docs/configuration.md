@@ -100,14 +100,32 @@ STORAGE_IMAGE_HOSTS=
 STORAGE_DOCUMENT_PROVIDER=local
 STORAGE_DOCUMENT_BASE_URL=
 STORAGE_DOCUMENT_HOSTS=
+
+LOCAL_STORAGE_ROOT=./uploads
+LOCAL_STORAGE_PUBLIC_BASE_URL=/uploads
+LOCAL_STORAGE_IMAGE_MAX_MB=5
+LOCAL_STORAGE_DOCUMENT_MAX_MB=50
+LOCAL_STORAGE_VIDEO_MAX_MB=500
+LOCAL_STORAGE_IMPORT_MAX_MB=250
 ```
 
 With local files, store paths like:
 
 ```txt
-/images/gallery/photo.jpg
-/documents/member-guide.pdf
+/uploads/images/gallery-photo-1770000000000-a1b2c3d4.jpg
+/uploads/documents/member-guide-1770000000000-a1b2c3d4.pdf
 ```
+
+Dashboard uploads are written under `LOCAL_STORAGE_ROOT` and served only through
+`/uploads/...`. The server generates final filenames, blocks executable web
+file types such as `.js`, `.php`, `.sh`, `.exe`, `.html` and `.svg`, and rejects
+zip entries that try path traversal. Zip imports preserve safe subfolders but
+still generate safe filenames for imported files.
+
+Local upload storage is for self-hosted deployments with a writable persistent
+filesystem. It should not be used on Vercel serverless deployments because files
+written by a function are not persistent across deployments or function
+instances. On Vercel, use Vercel Blob or Cloudinary for dashboard uploads.
 
 With external storage, store full URLs or store relative keys and resolve them
 through `resolveStorageUrl(value, "image")` or

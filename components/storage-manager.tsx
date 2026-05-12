@@ -34,9 +34,11 @@ const categoryIcons: Record<UploadCategory, typeof ImageIcon> = {
 
 export function StorageManager({
   folders,
+  storageError,
   uploadRoot
 }: {
   folders: UploadFolderSummary[];
+  storageError?: string;
   uploadRoot: string;
 }) {
   const [uploadState, uploadFormAction, uploadPending] = useActionState(
@@ -62,7 +64,22 @@ export function StorageManager({
         </p>
       </div>
 
-      <section className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
+      {storageError ? (
+        <section className="rounded-md border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900 shadow-soft">
+          <p className="text-lg font-black text-brand-navy">
+            Local storage is not available in this environment.
+          </p>
+          <p className="mt-2">{storageError}</p>
+          <p className="mt-3 font-semibold">
+            For Vercel deployments, use Vercel Blob or Cloudinary for uploads.
+            Keep this local upload manager for a self-hosted server with a
+            writable persistent uploads folder.
+          </p>
+        </section>
+      ) : null}
+
+      {!storageError ? (
+        <section className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
         <form
           action={uploadFormAction}
           className="grid gap-4 rounded-md border bg-white p-5 shadow-soft"
@@ -76,7 +93,8 @@ export function StorageManager({
             </h1>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Images, documents and videos are detected automatically and stored
-              in their matching subfolder.
+              in their matching subfolder with generated file names. Images are
+              limited to 5MB.
             </p>
           </div>
 
@@ -143,7 +161,7 @@ export function StorageManager({
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Import a zip file into one upload subfolder. Unsafe paths and
-              unsupported file types are skipped.
+              unsupported or executable file types are skipped.
             </p>
           </div>
 
@@ -154,7 +172,9 @@ export function StorageManager({
               name="category"
               required
             >
-              {folders.map((folder) => (
+              {folders
+                .filter((folder) => folder.category !== "other")
+                .map((folder) => (
                 <option key={folder.category} value={folder.category}>
                   {formatCategory(folder.category)}
                 </option>
@@ -186,6 +206,7 @@ export function StorageManager({
           </Button>
         </form>
       </section>
+      ) : null}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {folders.map((folder) => {

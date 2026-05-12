@@ -3,7 +3,9 @@ import { StorageManager } from "@/components/storage-manager";
 import {
   ensureUploadFolders,
   getUploadFolderSummaries,
-  getUploadRoot
+  getUploadRoot,
+  getUploadStorageWarning,
+  type UploadFolderSummary
 } from "@/lib/local-storage";
 import { requireDashboardUser } from "@/lib/auth";
 
@@ -21,14 +23,30 @@ export const metadata: Metadata = {
 
 export default async function DashboardStoragePage() {
   await requireDashboardUser();
-  await ensureUploadFolders();
 
-  const folders = await getUploadFolderSummaries();
+  let folders: UploadFolderSummary[] = [];
+  let storageError = getUploadStorageWarning();
+
+  if (!storageError) {
+    try {
+      await ensureUploadFolders();
+      folders = await getUploadFolderSummaries();
+    } catch (error) {
+      storageError =
+        error instanceof Error
+          ? error.message
+          : "Local file storage could not be loaded.";
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#f6f9fd] px-5 py-8 text-brand-navy">
       <main className="mx-auto max-w-6xl">
-        <StorageManager folders={folders} uploadRoot={getUploadRoot()} />
+        <StorageManager
+          folders={folders}
+          storageError={storageError}
+          uploadRoot={getUploadRoot()}
+        />
       </main>
     </div>
   );

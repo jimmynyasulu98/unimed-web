@@ -28,24 +28,80 @@ const uploadCategories: UploadCategory[] = [
   "other"
 ];
 
-const maxUploadSize = Number(process.env.LOCAL_STORAGE_MAX_FILE_MB || 50) * 1024 * 1024;
-const allowedImportExtensions = new Set([
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".gif",
-  ".webp",
+const megabyte = 1024 * 1024;
+const fallbackMaxUploadMb = Number(process.env.LOCAL_STORAGE_MAX_FILE_MB || 50);
+const maxUploadSizes: Record<UploadCategory, number> = {
+  images: Number(process.env.LOCAL_STORAGE_IMAGE_MAX_MB || 5) * megabyte,
+  documents:
+    Number(process.env.LOCAL_STORAGE_DOCUMENT_MAX_MB || fallbackMaxUploadMb) *
+    megabyte,
+  videos: Number(process.env.LOCAL_STORAGE_VIDEO_MAX_MB || 500) * megabyte,
+  other: Number(process.env.LOCAL_STORAGE_OTHER_MAX_MB || 10) * megabyte
+};
+const maxZipImportSize =
+  Number(process.env.LOCAL_STORAGE_IMPORT_MAX_MB || 250) * megabyte;
+
+const allowedExtensionsByCategory: Record<UploadCategory, Set<string>> = {
+  images: new Set([".jpg", ".jpeg", ".png", ".gif", ".webp"]),
+  documents: new Set([
+    ".pdf",
+    ".doc",
+    ".docx",
+    ".xls",
+    ".xlsx",
+    ".csv",
+    ".txt"
+  ]),
+  videos: new Set([".mp4", ".webm", ".mov"]),
+  other: new Set()
+};
+const dangerousExtensions = new Set([
+  ".asp",
+  ".aspx",
+  ".bat",
+  ".bash",
+  ".cgi",
+  ".cmd",
+  ".com",
+  ".cjs",
+  ".dll",
+  ".dylib",
+  ".exe",
+  ".fish",
+  ".htm",
+  ".html",
+  ".jar",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".msi",
+  ".php",
+  ".phar",
+  ".phtml",
+  ".pl",
+  ".ps1",
+  ".py",
+  ".rb",
+  ".scr",
+  ".sh",
+  ".shtml",
+  ".so",
   ".svg",
-  ".pdf",
-  ".doc",
-  ".docx",
-  ".xls",
-  ".xlsx",
-  ".csv",
-  ".txt",
-  ".mp4",
-  ".webm",
-  ".mov"
+  ".ts",
+  ".tsx",
+  ".vbs",
+  ".wsf",
+  ".xhtml",
+  ".zsh"
+]);
+const documentMimeTypes = new Set([
+  "application/msword",
+  "application/pdf",
+  "application/vnd.ms-excel",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/csv",
+  "text/plain"
 ]);
 
 export function getUploadRoot() {
@@ -55,7 +111,13 @@ export function getUploadRoot() {
     return configuredRoot;
   }
 
-  return path.join(/*turbopackIgnore: true*/ process.cwd(), configuredRoot);
+  const normalizedRoot = configuredRoot.replace(/\\/g, "/").replace(/^\.\//, "");
+
+  if (normalizedRoot !== "uploads") {
+    throw new Error("LOCAL_STORAGE_ROOT must be an absolute path or ./uploads.");
+  }
+
+  return path.join(/*turbopackIgnore: true*/ process.cwd(), "uploads");
 }
 
 export function getUploadBaseUrl() {
@@ -66,7 +128,21 @@ export function getUploadCategories() {
   return uploadCategories;
 }
 
+export function getUploadStorageWarning() {
+  if (process.env.VERCEL === "1") {
+    return "Local dashboard storage is not available on Vercel because serverless function filesystems are not persistent. Use Vercel Blob, Cloudinary, or deploy this local storage mode on a server with a writable persistent uploads folder.";
+  }
+
+  return "";
+}
+
 export async function ensureUploadFolders() {
+  const storageWarning = getUploadStorageWarning();
+
+  if (storageWarning) {
+    throw new Error(storageWarning);
+  }
+
   const root = getUploadRoot();
 
   await fs.mkdir(root, { recursive: true });
@@ -83,15 +159,13 @@ export async function saveUploadedFile(file: File): Promise<StoredUpload> {
     throw new Error("Choose a file to upload.");
   }
 
-  if (file.size > maxUploadSize) {
-    throw new Error(`File is too large. Maximum upload size is ${Math.round(maxUploadSize / 1024 / 1024)}MB.`);
-  }
-
   const category = detectUploadCategory(file.name, file.type);
+  validateUploadFile(file.name, file.type, file.size, category);
+
   const originalExtension = path.extname(file.name).toLowerCase();
   const safeBaseName = slugify(path.basename(file.name, originalExtension)) || "upload";
   const fileName = `${safeBaseName}-${Date.now()}-${randomBytes(4).toString("hex")}${originalExtension}`;
-  const destination = path.join(getUploadRoot(), category, fileName);
+  const destination = safeJoin(getUploadRoot(), category, fileName);
   const arrayBuffer = await file.arrayBuffer();
   const bytes = Buffer.from(arrayBuffer);
 
@@ -149,8 +223,10 @@ export async function importUploadZip(category: UploadCategory, zipFile: File) {
     throw new Error("Upload a .zip file.");
   }
 
-  if (zipFile.size > maxUploadSize * 2) {
-    throw new Error("Zip file is too large.");
+  if (zipFile.size > maxZipImportSize) {
+    throw new Error(
+      `Zip file is too large. Maximum import size is ${formatBytes(maxZipImportSize)}.`
+    );
   }
 
   const zipBuffer = Buffer.from(await zipFile.arrayBuffer());
@@ -166,14 +242,19 @@ export async function importUploadZip(category: UploadCategory, zipFile: File) {
 
     const extension = path.extname(safeName).toLowerCase();
 
-    if (!allowedImportExtensions.has(extension)) {
+    if (!isAllowedExtensionForCategory(category, extension)) {
       continue;
     }
 
-    const destination = safeJoin(getUploadRoot(), category, safeName);
+    if (entry.data.length > maxUploadSizes[category]) {
+      continue;
+    }
+
+    const safeRelativePath = buildSafeImportRelativePath(safeName);
+    const destination = safeJoin(getUploadRoot(), category, safeRelativePath);
 
     await fs.mkdir(path.dirname(destination), { recursive: true });
-    await fs.writeFile(destination, entry.data);
+    await fs.writeFile(destination, entry.data, { flag: "wx" });
     imported += 1;
   }
 
@@ -182,6 +263,18 @@ export async function importUploadZip(category: UploadCategory, zipFile: File) {
 
 export async function readUploadFile(relativePath: string) {
   const normalized = normalizeUploadPath(relativePath);
+  const [category, ...fileSegments] = normalized.split("/");
+
+  if (!isUploadCategory(category) || fileSegments.length === 0) {
+    throw new Error("Invalid upload path.");
+  }
+
+  const extension = path.extname(normalized).toLowerCase();
+
+  if (!isAllowedExtensionForCategory(category, extension)) {
+    throw new Error("Unsupported upload file type.");
+  }
+
   const filePath = safeJoin(getUploadRoot(), normalized);
 
   await fs.access(filePath, constants.R_OK);
@@ -200,18 +293,24 @@ export function toPublicUploadUrl(relativePath: string) {
 export function detectUploadCategory(fileName: string, mimeType: string): UploadCategory {
   const extension = path.extname(fileName).toLowerCase();
 
-  if (mimeType.startsWith("image/") || [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"].includes(extension)) {
+  if (
+    mimeType.startsWith("image/") ||
+    allowedExtensionsByCategory.images.has(extension)
+  ) {
     return "images";
   }
 
-  if (mimeType.startsWith("video/") || [".mp4", ".webm", ".mov"].includes(extension)) {
+  if (
+    mimeType.startsWith("video/") ||
+    allowedExtensionsByCategory.videos.has(extension)
+  ) {
     return "videos";
   }
 
   if (
     mimeType === "application/pdf" ||
     mimeType.startsWith("text/") ||
-    [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".csv", ".txt"].includes(extension)
+    allowedExtensionsByCategory.documents.has(extension)
   ) {
     return "documents";
   }
@@ -314,6 +413,7 @@ function createZip(entries: Array<{ name: string; data: Buffer }>) {
 function readZipEntries(buffer: Buffer) {
   const entries: Array<{ name: string; data: Buffer }> = [];
   const endOffset = findEndOfCentralDirectory(buffer);
+  let totalUncompressedBytes = 0;
 
   if (endOffset < 0) {
     throw new Error("Invalid zip file.");
@@ -331,6 +431,7 @@ function readZipEntries(buffer: Buffer) {
 
     const method = buffer.readUInt16LE(offset + 10);
     const compressedSize = buffer.readUInt32LE(offset + 20);
+    const uncompressedSize = buffer.readUInt32LE(offset + 24);
     const fileNameLength = buffer.readUInt16LE(offset + 28);
     const extraLength = buffer.readUInt16LE(offset + 30);
     const commentLength = buffer.readUInt16LE(offset + 32);
@@ -340,6 +441,15 @@ function readZipEntries(buffer: Buffer) {
       .toString("utf8");
 
     if (!name.endsWith("/")) {
+      totalUncompressedBytes += uncompressedSize;
+
+      if (
+        uncompressedSize > maxZipImportSize ||
+        totalUncompressedBytes > maxZipImportSize
+      ) {
+        throw new Error("Zip file expands beyond the configured import limit.");
+      }
+
       entries.push({
         name,
         data: readLocalZipData(buffer, localHeaderOffset, method, compressedSize)
@@ -365,6 +475,11 @@ function readLocalZipData(
   const fileNameLength = buffer.readUInt16LE(localHeaderOffset + 26);
   const extraLength = buffer.readUInt16LE(localHeaderOffset + 28);
   const dataStart = localHeaderOffset + 30 + fileNameLength + extraLength;
+
+  if (dataStart + compressedSize > buffer.length) {
+    throw new Error("Invalid zip file data.");
+  }
+
   const compressedData = buffer.subarray(dataStart, dataStart + compressedSize);
 
   if (method === 0) {
@@ -389,25 +504,121 @@ function findEndOfCentralDirectory(buffer: Buffer) {
 }
 
 function normalizeUploadPath(value: string) {
-  return value
-    .replace(/^\/?uploads\/?/, "")
+  const normalized = value
     .replace(/\\/g, "/")
     .replace(/^\/+/, "");
+
+  if (normalized === "uploads") {
+    return "";
+  }
+
+  if (normalized.startsWith("uploads/")) {
+    return normalized.slice("uploads/".length);
+  }
+
+  return normalized;
 }
 
 function normalizeZipEntryName(value: string) {
+  if (value.includes("\0")) {
+    return "";
+  }
+
   const normalized = path.posix.normalize(value.replace(/\\/g, "/"));
+  const segments = normalized.split("/");
 
   if (
-    normalized.startsWith("../") ||
+    normalized === "." ||
     normalized === ".." ||
     normalized.startsWith("/") ||
-    normalized.includes("/../")
+    /^[a-zA-Z]:/.test(normalized) ||
+    segments.some((segment) => !segment || segment === "." || segment === "..")
   ) {
     return "";
   }
 
   return normalized;
+}
+
+function buildSafeImportRelativePath(entryName: string) {
+  const segments = entryName.split("/").filter(Boolean);
+  const originalFileName = segments.pop() || "upload";
+  const extension = path.extname(originalFileName).toLowerCase();
+  const baseName = slugify(path.basename(originalFileName, extension)) || "upload";
+  const folderSegments = segments
+    .map((segment) => slugify(segment))
+    .filter(Boolean)
+    .slice(0, 8);
+  const generatedFileName = `${baseName}-${Date.now()}-${randomBytes(4).toString("hex")}${extension}`;
+
+  return path.join(...folderSegments, generatedFileName);
+}
+
+function validateUploadFile(
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+  category: UploadCategory
+) {
+  const extension = path.extname(fileName).toLowerCase();
+
+  if (!extension || category === "other") {
+    throw new Error("Unsupported file type.");
+  }
+
+  if (!isAllowedExtensionForCategory(category, extension)) {
+    throw new Error("This file type is not allowed.");
+  }
+
+  if (!isAllowedMimeForCategory(category, mimeType)) {
+    throw new Error("The file content type does not match the selected upload type.");
+  }
+
+  if (fileSize > maxUploadSizes[category]) {
+    throw new Error(
+      `File is too large. Maximum ${category} upload size is ${formatBytes(maxUploadSizes[category])}.`
+    );
+  }
+}
+
+function isAllowedExtensionForCategory(
+  category: UploadCategory,
+  extension: string
+) {
+  return (
+    !dangerousExtensions.has(extension) &&
+    allowedExtensionsByCategory[category].has(extension)
+  );
+}
+
+function isAllowedMimeForCategory(category: UploadCategory, mimeType: string) {
+  if (!mimeType) {
+    return true;
+  }
+
+  if (category === "images") {
+    return mimeType.startsWith("image/") && mimeType !== "image/svg+xml";
+  }
+
+  if (category === "videos") {
+    return mimeType.startsWith("video/");
+  }
+
+  if (category === "documents") {
+    return documentMimeTypes.has(mimeType);
+  }
+
+  return false;
+}
+
+function formatBytes(bytes: number) {
+  const mb = bytes / megabyte;
+
+  if (mb >= 1) {
+    return `${Math.round(mb)}MB`;
+  }
+
+  return `${Math.round(bytes / 1024)}KB`;
 }
 
 function safeJoin(root: string, ...segments: string[]) {
@@ -434,7 +645,6 @@ function getMimeType(fileName: string) {
     ".mp4": "video/mp4",
     ".pdf": "application/pdf",
     ".png": "image/png",
-    ".svg": "image/svg+xml",
     ".txt": "text/plain",
     ".webm": "video/webm",
     ".webp": "image/webp",
