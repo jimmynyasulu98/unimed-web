@@ -1,6 +1,7 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 
 export const SESSION_COOKIE_NAME = "unimed_session";
@@ -68,7 +69,7 @@ export async function createUserSession(userId: string) {
   });
 }
 
-export async function getCurrentUser(): Promise<AuthUser | null> {
+export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
@@ -108,7 +109,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     email: session.user.email,
     role: session.user.role
   };
-}
+});
 
 export async function requireDashboardUser() {
   const user = await getCurrentUser();

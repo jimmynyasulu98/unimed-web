@@ -65,7 +65,7 @@ const sidebarItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, active: true },
   { label: "Home Content", href: "/", icon: Home },
   { label: "Schemes / Covers", href: "/schemes", icon: ShieldCheck },
-  { label: "Service Providers", href: "/service-providers", icon: Stethoscope },
+  { label: "Service Providers", href: "/dashboard/service-providers", icon: Stethoscope },
   { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
   { label: "Media", href: "/dashboard/gallery", icon: ImageIcon },
   { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
@@ -78,7 +78,7 @@ const sidebarItems = [
 const quickActions = [
   { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
   { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
-  { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/service-providers" },
+  { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/dashboard/service-providers/new" },
   { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/dashboard/gallery/new" }
 ];
 
@@ -127,7 +127,7 @@ export default async function DashboardPage() {
       label: "Providers",
       value: data.providers,
       suffix: data.providers >= 100 ? "+" : "",
-      href: "/service-providers",
+      href: "/dashboard/service-providers",
       icon: Stethoscope
     },
     {

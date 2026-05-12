@@ -64,9 +64,15 @@ export function Navbar() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Facebook className="h-4 w-4" />
-            <Twitter className="h-4 w-4" />
-            <Instagram className="h-4 w-4" />
+            <Link target="_blank" href="https://web.facebook.com/people/University-of-Malawi-Medical-Scheme-Unimed/61559998988510/" className="text-white hover:text-brand-gold">
+              <Facebook className="h-4 w-4" />
+            </Link>
+            <Link target="_blank" href="https://twitter.com/unimedmw" className="text-white hover:text-brand-gold">
+              <Twitter className="h-4 w-4" />
+            </Link>
+            <Link target="_blank" href="https://www.instagram.com/unimedmw/" className="text-white hover:text-brand-gold">
+              <Instagram className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </div>

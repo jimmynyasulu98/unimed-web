@@ -63,9 +63,15 @@ export function Footer() {
             health and well-being of staff, their dependents.
           </p>
           <div className="mt-6 flex gap-4">
-            <Facebook className="h-5 w-5" />
-            <Twitter className="h-5 w-5" />
-            <Instagram className="h-5 w-5" />
+            <Link target="_blank" href="https://web.facebook.com/people/University-of-Malawi-Medical-Scheme-Unimed/61559998988510/" className="text-white hover:text-brand-gold">
+              <Facebook className="h-5 w-5" />
+            </Link>
+            <Link target="_blank" href="https://twitter.com/unimedmw" className="text-white hover:text-brand-gold">
+              <Twitter className="h-5 w-5" />
+            </Link>
+            <Link target="_blank" href="https://www.instagram.com/unimedmw/" className="text-white hover:text-brand-gold">
+              <Instagram className="h-5 w-5" />
+            </Link>
           </div>
         </div>
         <FooterList title="Quick Links" items={quickLinks} />
