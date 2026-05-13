@@ -12,14 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger
-} from "@/components/ui/dialog";
 import { Logo } from "@/components/logo";
 import { siteConfig } from "@/lib/site-config";
 
@@ -42,9 +35,6 @@ const mediaItems = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [mediaOpen, setMediaOpen] = useState(false);
-  const [mediaDropdownOpen, setMediaDropdownOpen] = useState(false);
   const mediaActive = mediaItems.some((item) => pathname === item.href);
 
   return (
@@ -84,9 +74,7 @@ export function Navbar() {
           {navItems.map((item) => (
             <div
               key={item.label}
-              className="relative"
-              onMouseEnter={item.label === "Media" ? () => setMediaDropdownOpen(true) : undefined}
-              onMouseLeave={item.label === "Media" ? () => setMediaDropdownOpen(false) : undefined}
+              className="group relative"
             >
               <Link
                 className={`group inline-flex items-center gap-1 text-sm font-bold transition hover:text-brand-gold ${
@@ -100,12 +88,8 @@ export function Navbar() {
                 {item.label}
                 {item.label === "Media" ? <ChevronDown className="h-4 w-4" /> : null}
               </Link>
-              {item.label === "Media" && mediaDropdownOpen && (
-                <div
-                  className="absolute left-0 top-full w-48 pt-3"
-                  onMouseEnter={() => setMediaDropdownOpen(true)}
-                  onMouseLeave={() => setMediaDropdownOpen(false)}
-                >
+              {item.label === "Media" ? (
+                <div className="invisible absolute left-0 top-full w-48 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                   <div className="rounded-md bg-white p-1 shadow-lg ring-1 ring-black/5">
                     {mediaItems.map((subItem) => (
                       <Link
@@ -116,14 +100,13 @@ export function Navbar() {
                             ? "bg-secondary text-brand-blue"
                             : "text-brand-ink hover:bg-secondary"
                         }`}
-                        onClick={() => setMediaDropdownOpen(false)}
                       >
                         {subItem.label}
                       </Link>
                     ))}
                   </div>
                 </div>
-              )}
+              ) : null}
             </div>
           ))}
         </nav>
@@ -138,42 +121,39 @@ export function Navbar() {
             </Link>
           </Button>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button aria-label="Open menu" className="md:hidden mr-4" size="icon">
-              <Menu className="h-5 w-5" />
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogTitle className="sr-only">Mobile navigation</DialogTitle>
+        <details className="group relative md:hidden">
+          <summary
+            aria-label="Open menu"
+            className="mr-4 flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 [&::-webkit-details-marker]:hidden"
+          >
+            <Menu className="h-5 w-5" />
+          </summary>
+          <div className="absolute right-4 top-full z-50 mt-3 w-[86vw] max-w-sm rounded-md border bg-background p-6 shadow-lg">
             <Logo />
             <div className="mt-8 grid gap-2">
               {navItems.flatMap((item) => {
                 if (item.label === "Media") {
                   return [
-                    <button
+                    <details
                       key={item.label}
-                      className="flex items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
-                      onClick={() => setMediaOpen(!mediaOpen)}
+                      className="group/media"
                     >
-                      {item.label}
-                      <ChevronDown className={`h-4 w-4 transition-transform ${mediaOpen ? "rotate-180" : ""}`} />
-                    </button>,
-                    ...(mediaOpen
-                      ? mediaItems.map((subItem) => (
+                      <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary [&::-webkit-details-marker]:hidden">
+                        {item.label}
+                        <ChevronDown className="h-4 w-4 transition-transform group-open/media:rotate-180" />
+                      </summary>
+                      <div className="grid gap-1 pb-2">
+                        {mediaItems.map((subItem) => (
                           <Link
                             key={subItem.label}
                             className="ml-4 rounded-md px-3 py-2 text-sm font-bold text-brand-ink hover:bg-secondary"
                             href={subItem.href}
-                            onClick={() => {
-                              setOpen(false);
-                              setMediaOpen(false);
-                            }}
                           >
                             {subItem.label}
                           </Link>
-                        ))
-                      : [])
+                        ))}
+                      </div>
+                    </details>
                   ];
                 }
                 return [
@@ -181,7 +161,6 @@ export function Navbar() {
                     className="rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
                     href={item.href}
                     key={item.label}
-                    onClick={() => setOpen(false)}
                   >
                     {item.label}
                   </Link>
@@ -193,13 +172,12 @@ export function Navbar() {
                 href={siteConfig.portalUrl}
                 aria-label="Portal link to UNIMED-MIS"
                 title="UNIMED-MIS portal link will be updated once deployed"
-                onClick={() => setOpen(false)}
               >
                 Portal
               </Link>
             </Button>
-          </DialogContent>
-        </Dialog>
+          </div>
+        </details>
       </div>
     </header>
   );

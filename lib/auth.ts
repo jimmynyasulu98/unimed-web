@@ -69,8 +69,6 @@ export async function createUserSession(userId: string) {
     sameSite: "lax",
     secure
   });
-
-  logAuthDebug(`created session cookie; secure=${secure}; expires=${expiresAt.toISOString()}`);
 }
 
 export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
@@ -78,7 +76,6 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (!token) {
-    logAuthDebug("missing session cookie");
     return null;
   }
 
@@ -99,23 +96,12 @@ export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
     }
   });
 
-  if (!session) {
-    logAuthDebug("no session row found for cookie");
-    return null;
-  }
-
-  if (session.status !== "ACTIVE") {
-    logAuthDebug(`session is ${session.status}`);
-    return null;
-  }
-
-  if (session.expiresAt <= new Date()) {
-    logAuthDebug(`session expired at ${session.expiresAt.toISOString()}`);
-    return null;
-  }
-
-  if (session.user.status !== "ACTIVE") {
-    logAuthDebug(`user is ${session.user.status}`);
+  if (
+    !session ||
+    session.status !== "ACTIVE" ||
+    session.expiresAt <= new Date() ||
+    session.user.status !== "ACTIVE"
+  ) {
     return null;
   }
 
@@ -165,12 +151,4 @@ export async function destroyCurrentSession() {
 
 export function hashSessionToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
-}
-
-function logAuthDebug(message: string) {
-  if (process.env.AUTH_DEBUG !== "1") {
-    return;
-  }
-
-  console.warn(`[auth] ${message}`);
 }

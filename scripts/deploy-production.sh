@@ -57,6 +57,7 @@ else
 fi
 
 echo "Building application..."
+run_app "rm -rf .next"
 run_app "npm run build"
 
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files | grep -q "^${SERVICE_NAME}.service"; then
