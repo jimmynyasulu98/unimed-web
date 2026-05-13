@@ -61,13 +61,16 @@ export async function createUserSession(userId: string) {
   });
 
   const cookieStore = await cookies();
+  const secure = shouldUseSecureCookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     expires: expiresAt,
     httpOnly: true,
     path: "/",
     sameSite: "lax",
-    secure: shouldUseSecureCookies()
+    secure
   });
+
+  logAuthDebug(`created session cookie; secure=${secure}; expires=${expiresAt.toISOString()}`);
 }
 
 export const getCurrentUser = cache(async (): Promise<AuthUser | null> => {
