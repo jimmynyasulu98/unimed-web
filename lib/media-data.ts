@@ -59,8 +59,7 @@ export const galleryItems: GalleryItem[] = [
     title: "Health outreach during Wellness Week",
     category: "Events",
     date: "2024-04-05",
-    image:
-      "/images/wellness-week-outreach.jpg",
+    image: "/images/zikomo-abale.jpg",
     alt: "Healthcare outreach event under a tent"
   },
  
@@ -68,8 +67,7 @@ export const galleryItems: GalleryItem[] = [
     title: "UNIMED awareness session with university staff",
     category: "University Outreach",
     date: "2024-03-20",
-    image:
-      "/images/university-outreach.jpg",
+    image: "/images/unima-ghall-slider.jpg",
     alt: "University staff gathered for an awareness session"
   }
 ];

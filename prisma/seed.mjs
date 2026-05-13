@@ -40,7 +40,7 @@ const announcements = [
       "Find the attached document for your attention. UNIMED remains committed to ensuring quality healthcare services for all members.",
     featured: true,
     imageUrl: "",
-    documentUrl: "/documents/Covers-Benefits-Exclusions.pdf"
+    documentUrl: "/uploads/documents/Covers-Benefits-Exclusions.pdf"
   },
   {
     title: "Notice for new service providers",
@@ -49,7 +49,7 @@ const announcements = [
     publishedAt: new Date("2024-01-15"),
     excerpt:
       "We are pleased to announce the addition of new service providers. Find the attached document for more details.",
-    documentUrl: "/documents/Central Region Service Providers.pdf"
+    documentUrl: "/uploads/documents/Central Region Service Providers.pdf"
   },
   {
     title: "Adjustments of UNIMED card replacement fees",
@@ -76,18 +76,18 @@ const announcements = [
     publishedAt: new Date("2024-02-28"),
     excerpt:
       "List of accredited healthcare providers has been updated. Download the latest provider list for your reference.",
-    documentUrl: "/documents/Central Region Service Providers.pdf"
+    documentUrl: "/uploads/documents/Central Region Service Providers.pdf"
   }
 ];
 
-const events = [
+// Gallery photos are stored in the Event model so they can be managed from /dashboard/gallery.
+const galleryItems = [
   {
     title: "UNIMED member accessing medical services",
     slug: "unimed-member-accessing-medical-services",
     category: "MEMBER_SERVICES",
     startsAt: new Date("2024-05-15"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=900&q=80",
+    imageUrl: "/uploads/images/UNIMA-CONNECT-WITH-EXCELLENCE-528.jpg",
     altText: "Healthcare worker consulting a member at a desk"
   },
   {
@@ -95,8 +95,7 @@ const events = [
     slug: "luanar-nrc-campus-students-waiting-for-medical-services",
     category: "STUDENT_COVER",
     startsAt: new Date("2024-05-10"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=900&q=80",
+    imageUrl: "/uploads/images/nrc-students-at-clinic.jpg",
     altText: "Students gathered outside near a clinic sign"
   },
   {
@@ -104,8 +103,7 @@ const events = [
     slug: "a-proud-retiree-under-unimed-cover",
     category: "RETIREES",
     startsAt: new Date("2024-04-28"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1581579186913-45ac3e6efe93?auto=format&fit=crop&w=900&q=80",
+    imageUrl: "/uploads/images/retiree.jpg",
     altText: "Retired member standing confidently near an office"
   },
   {
@@ -118,40 +116,12 @@ const events = [
     altText: "Nurse consulting a patient at a clinic desk"
   },
   {
-    title: "Welcoming members at UNIMED reception",
-    slug: "welcoming-members-at-unimed-reception",
-    category: "OFFICE",
-    startsAt: new Date("2024-04-12"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=900&q=80",
-    altText: "Reception desk helping a healthcare member"
-  },
-  {
-    title: "Health outreach during Wellness Week",
-    slug: "health-outreach-during-wellness-week",
-    category: "EVENTS",
-    startsAt: new Date("2024-04-05"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1576765607924-40ae6b0e0336?auto=format&fit=crop&w=900&q=80",
-    altText: "Healthcare outreach event under a tent"
-  },
-  {
-    title: "Partner hospital support in action",
-    slug: "partner-hospital-support-in-action",
-    category: "SCHEME_ACTIVITIES",
-    startsAt: new Date("2024-03-29"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&w=900&q=80",
-    altText: "Doctor speaking with a patient in a hospital corridor"
-  },
-  {
-    title: "UNIMED awareness session with university staff",
-    slug: "unimed-awareness-session-with-university-staff",
+    title: "UNIMED awareness session with university students",
+    slug: "unimed-awareness-session-with-university-students",
     category: "UNIVERSITY_OUTREACH",
     startsAt: new Date("2024-03-20"),
-    imageUrl:
-      "https://images.unsplash.com/photo-1543269865-cbf427effbad?auto=format&fit=crop&w=900&q=80",
-    altText: "University staff gathered for an awareness session"
+    imageUrl: "/uploads/images/unima-ghall-slider.jpg",
+    altText: "University students gathered for an awareness session"
   }
 ];
 
@@ -444,7 +414,7 @@ async function main() {
     });
   }
 
-  for (const event of events) {
+  for (const event of galleryItems) {
     await prisma.event.upsert({
       where: { slug: event.slug },
       update: event,
