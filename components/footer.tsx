@@ -96,13 +96,13 @@ export function Footer() {
       <div className="bg-brand-blue">
         <div className="container flex items-center justify-between py-4 text-xs text-white/80">
           <p>(c) 2026 University Of Malawi Medical Scheme</p>
-          <Link
+          <a
             className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-gold text-white"
-            href="#"
+            href="#top"
             aria-label="Back to top"
           >
             <ArrowUp className="h-5 w-5" />
-          </Link>
+          </a>
         </div>
       </div>
     </footer>
