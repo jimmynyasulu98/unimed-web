@@ -2,6 +2,7 @@ import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { shouldUseSecureCookies } from "@/lib/cookie-security";
 import { prisma } from "@/lib/prisma";
 
 export const SESSION_COOKIE_NAME = "unimed_session";
@@ -65,7 +66,7 @@ export async function createUserSession(userId: string) {
     httpOnly: true,
     path: "/",
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production"
+    secure: shouldUseSecureCookies()
   });
 }
 
@@ -143,7 +144,7 @@ export async function destroyCurrentSession() {
     httpOnly: true,
     path: "/",
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production"
+    secure: shouldUseSecureCookies()
   });
 }
 

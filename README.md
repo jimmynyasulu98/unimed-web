@@ -45,6 +45,8 @@ DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/unimed-website"
 
 NEXT_PUBLIC_SITE_URL="https://your-domain.example"
 NEXT_SERVER_ACTION_BODY_SIZE_LIMIT="550mb"
+# Optional. Leave unset in real production. Use "false" only for HTTP-only VM tests.
+SECURE_COOKIES=""
 
 MAIL_HOST="smtp.example.com"
 MAIL_PORT="587"
@@ -105,6 +107,14 @@ nano .env
 ```
 
 Set the real database, mail, site URL and storage values.
+
+If you are testing production mode over plain HTTP on a local VM, set:
+
+```env
+SECURE_COOKIES="false"
+```
+
+Leave `SECURE_COOKIES` unset or empty on the real HTTPS production server.
 
 ### 4. Run First Deployment
 

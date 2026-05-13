@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import type { NextRequest } from "next/server";
+import { shouldUseSecureCookies } from "@/lib/cookie-security";
 import { prisma } from "@/lib/prisma";
 
 export const ANALYTICS_VISITOR_COOKIE = "unimed_visitor";
@@ -265,12 +266,12 @@ export const visitorCookieOptions = {
   maxAge: VISITOR_MAX_AGE,
   path: "/",
   sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production"
+  secure: shouldUseSecureCookies()
 };
 
 export const sessionCookieOptions = {
   httpOnly: true,
   path: "/",
   sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production"
+  secure: shouldUseSecureCookies()
 };
