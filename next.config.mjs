@@ -13,6 +13,11 @@ const configuredImageHosts = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: process.env.NEXT_SERVER_ACTION_BODY_SIZE_LIMIT || "550mb"
+    }
+  },
   images: {
     remotePatterns: unique(configuredImageHosts).flatMap((hostname) => [
       {

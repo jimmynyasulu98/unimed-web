@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
-import { resolveStorageUrl } from "@/lib/infrastructure-config";
+import {
+  cleanUrlLikeValue,
+  isSafeUrlOrPath,
+  resolveAttachmentField
+} from "@/lib/dashboard-attachments";
 import { prisma } from "@/lib/prisma";
 
 export type GalleryFormState = {
@@ -39,7 +43,7 @@ export async function createGalleryItemAction(
   await requireDashboardUser();
 
   const values = getGalleryValues(formData);
-  const error = validateGalleryItem(values);
+  const error = validateGalleryItem(values, { validateImage: false });
 
   if (error) {
     return {
@@ -47,6 +51,26 @@ export async function createGalleryItemAction(
       error
     };
   }
+
+  const imageAttachment = await resolveAttachmentField({
+    assetType: "image",
+    expectedCategories: ["images"],
+    fileField: "imageFile",
+    formData,
+    label: "gallery image",
+    modeField: "imageSource",
+    required: true,
+    urlField: "imageUrl"
+  });
+
+  if (imageAttachment.error) {
+    return {
+      values,
+      error: imageAttachment.error
+    };
+  }
+
+  values.imageUrl = imageAttachment.value;
 
   const slug = await buildUniqueSlug(values.title);
 
@@ -63,7 +87,7 @@ export async function createGalleryItemAction(
         | "SCHEME_ACTIVITIES"
         | "UNIVERSITY_OUTREACH",
       description: values.description || null,
-      imageUrl: resolveStorageUrl(values.imageUrl, "image"),
+      imageUrl: values.imageUrl,
       altText: values.altText || values.title,
       location: values.location || null,
       startsAt: new Date(`${values.startsAt}T00:00:00.000Z`),
@@ -92,7 +116,7 @@ export async function updateGalleryItemAction(
     };
   }
 
-  const error = validateGalleryItem(values);
+  const error = validateGalleryItem(values, { validateImage: false });
 
   if (error) {
     return {
@@ -103,6 +127,30 @@ export async function updateGalleryItemAction(
       error
     };
   }
+
+  const imageAttachment = await resolveAttachmentField({
+    assetType: "image",
+    currentValue: String(formData.get("existingImageUrl") || values.imageUrl),
+    expectedCategories: ["images"],
+    fileField: "imageFile",
+    formData,
+    label: "gallery image",
+    modeField: "imageSource",
+    required: true,
+    urlField: "imageUrl"
+  });
+
+  if (imageAttachment.error) {
+    return {
+      values: {
+        ...values,
+        id
+      },
+      error: imageAttachment.error
+    };
+  }
+
+  values.imageUrl = imageAttachment.value;
 
   const existing = await prisma.event.findUnique({
     where: { id },
@@ -134,7 +182,7 @@ export async function updateGalleryItemAction(
         | "SCHEME_ACTIVITIES"
         | "UNIVERSITY_OUTREACH",
       description: values.description || null,
-      imageUrl: resolveStorageUrl(values.imageUrl, "image"),
+      imageUrl: values.imageUrl,
       altText: values.altText || values.title,
       location: values.location || null,
       startsAt: new Date(`${values.startsAt}T00:00:00.000Z`),
@@ -180,7 +228,12 @@ function getGalleryValues(formData: FormData): GalleryFormState["values"] {
   };
 }
 
-function validateGalleryItem(values: GalleryFormState["values"]) {
+function validateGalleryItem(
+  values: GalleryFormState["values"],
+  options: { validateImage?: boolean } = {}
+) {
+  const validateImage = options.validateImage ?? true;
+
   if (values.title.length < 3) {
     return "Enter a gallery title with at least 3 characters.";
   }
@@ -189,11 +242,11 @@ function validateGalleryItem(values: GalleryFormState["values"]) {
     return "Choose a valid gallery category.";
   }
 
-  if (!values.imageUrl) {
+  if (validateImage && !values.imageUrl) {
     return "Enter the image URL or storage path.";
   }
 
-  if (!isSafeUrlOrPath(values.imageUrl)) {
+  if (validateImage && !isSafeUrlOrPath(values.imageUrl)) {
     return "Image URL must be a relative path or an http/https URL.";
   }
 
@@ -240,21 +293,4 @@ function slugify(value: string) {
 
 function cleanText(value: string) {
   return value.replace(/\s+/g, " ").trim();
-}
-
-function cleanUrlLikeValue(value: string) {
-  return value.trim().replace(/\s/g, "%20");
-}
-
-function isSafeUrlOrPath(value: string) {
-  if (value.startsWith("/")) {
-    return !value.startsWith("//");
-  }
-
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return !value.includes(":");
-  }
 }

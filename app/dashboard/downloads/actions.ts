@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
-import { resolveStorageUrl } from "@/lib/infrastructure-config";
+import {
+  cleanUrlLikeValue,
+  isSafeUrlOrPath,
+  resolveAttachmentField
+} from "@/lib/dashboard-attachments";
 import { prisma } from "@/lib/prisma";
 
 export type DownloadFormState = {
@@ -37,7 +41,7 @@ export async function createDownloadAction(
   await requireDashboardUser();
 
   const values = getDownloadValues(formData);
-  const error = validateDownload(values);
+  const error = validateDownload(values, { validateHref: false });
 
   if (error) {
     return {
@@ -45,6 +49,26 @@ export async function createDownloadAction(
       error
     };
   }
+
+  const attachment = await resolveAttachmentField({
+    assetType: "document",
+    fileField: "downloadFile",
+    formData,
+    label: "download file",
+    modeField: "downloadSource",
+    required: true,
+    urlField: "href"
+  });
+
+  if (attachment.error) {
+    return {
+      values,
+      error: attachment.error
+    };
+  }
+
+  values.href = attachment.value;
+  values.fileType = getDownloadFileType(values.fileType, attachment.value);
 
   const slug = await buildUniqueSlug(values.title);
 
@@ -62,7 +86,7 @@ export async function createDownloadAction(
         | "POLICIES"
         | "NEWSLETTERS",
       fileType: values.fileType,
-      href: resolveStorageUrl(values.href, "document"),
+      href: values.href,
       sortOrder: Number(values.sortOrder || 0),
       published: values.published
     }
@@ -88,7 +112,7 @@ export async function updateDownloadAction(
     };
   }
 
-  const error = validateDownload(values);
+  const error = validateDownload(values, { validateHref: false });
 
   if (error) {
     return {
@@ -99,6 +123,30 @@ export async function updateDownloadAction(
       error
     };
   }
+
+  const attachment = await resolveAttachmentField({
+    assetType: "document",
+    currentValue: String(formData.get("existingHref") || values.href),
+    fileField: "downloadFile",
+    formData,
+    label: "download file",
+    modeField: "downloadSource",
+    required: true,
+    urlField: "href"
+  });
+
+  if (attachment.error) {
+    return {
+      values: {
+        ...values,
+        id
+      },
+      error: attachment.error
+    };
+  }
+
+  values.href = attachment.value;
+  values.fileType = getDownloadFileType(values.fileType, attachment.value);
 
   const existing = await prisma.download.findUnique({
     where: { id },
@@ -131,7 +179,7 @@ export async function updateDownloadAction(
         | "POLICIES"
         | "NEWSLETTERS",
       fileType: values.fileType,
-      href: resolveStorageUrl(values.href, "document"),
+      href: values.href,
       sortOrder: Number(values.sortOrder || 0),
       published: values.published
     }
@@ -180,7 +228,12 @@ function getDownloadValues(formData: FormData): DownloadFormState["values"] {
   };
 }
 
-function validateDownload(values: DownloadFormState["values"]) {
+function validateDownload(
+  values: DownloadFormState["values"],
+  options: { validateHref?: boolean } = {}
+) {
+  const validateHref = options.validateHref ?? true;
+
   if (values.title.length < 3) {
     return "Enter a document title with at least 3 characters.";
   }
@@ -193,15 +246,15 @@ function validateDownload(values: DownloadFormState["values"]) {
     return "Enter a description with at least 10 characters.";
   }
 
-  if (!values.fileType || values.fileType.length > 12) {
+  if (values.fileType && values.fileType.length > 12) {
     return "Enter a short file type such as PDF, DOCX or XLSX.";
   }
 
-  if (!values.href) {
+  if (validateHref && !values.href) {
     return "Enter the document URL or storage path.";
   }
 
-  if (!isSafeUrlOrPath(values.href)) {
+  if (validateHref && !isSafeUrlOrPath(values.href)) {
     return "Document URL must be a relative path or an http/https URL.";
   }
 
@@ -254,19 +307,12 @@ function cleanText(value: string) {
   return value.replace(/\s+/g, " ").trim();
 }
 
-function cleanUrlLikeValue(value: string) {
-  return value.trim().replace(/\s/g, "%20");
-}
-
-function isSafeUrlOrPath(value: string) {
-  if (value.startsWith("/")) {
-    return !value.startsWith("//");
+function getDownloadFileType(fileType: string, href: string) {
+  if (fileType) {
+    return fileType;
   }
 
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return !value.includes(":");
-  }
+  const extension = href.split("?")[0]?.split(".").pop();
+
+  return extension ? extension.slice(0, 12).toUpperCase() : "FILE";
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { ArrowLeft, FileText, LinkIcon, Save } from "lucide-react";
+import { useActionState, useState } from "react";
+import { ArrowLeft, FileText, LinkIcon, Save, Upload } from "lucide-react";
 import {
   createDownloadAction,
   updateDownloadAction,
@@ -40,10 +40,14 @@ export function DownloadForm({
     initialFormState
   );
   const values = state.values;
+  const [downloadSource, setDownloadSource] = useState<"link" | "upload">(
+    "link"
+  );
 
   return (
     <form action={formAction} className="grid gap-5">
       {values.id ? <input name="id" type="hidden" value={values.id} /> : null}
+      <input name="existingHref" type="hidden" value={values.href} />
 
       {state.error ? (
         <div
@@ -97,19 +101,53 @@ export function DownloadForm({
       </label>
 
       <div className="grid gap-4 md:grid-cols-[1fr_140px_140px]">
-        <label className="grid gap-2 text-sm font-bold text-brand-ink">
+        <div className="grid gap-3 rounded-md border bg-white p-4 text-sm font-bold text-brand-ink">
           <span className="inline-flex items-center gap-2">
             <LinkIcon className="h-4 w-4 text-brand-blue" />
-            File URL or Storage Path
+            File
           </span>
-          <input
-            className="h-11 rounded-md border bg-white px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-brand-blue"
-            defaultValue={values.href}
-            name="href"
-            placeholder="/documents/member-guide.pdf or https://..."
-            required
-          />
-        </label>
+          <div className="flex flex-wrap gap-3 text-xs font-black">
+            <label className="inline-flex items-center gap-2">
+              <input
+                checked={downloadSource === "link"}
+                className="h-4 w-4 accent-brand-blue"
+                name="downloadSource"
+                onChange={() => setDownloadSource("link")}
+                type="radio"
+                value="link"
+              />
+              <LinkIcon className="h-3.5 w-3.5" />
+              Add link
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input
+                checked={downloadSource === "upload"}
+                className="h-4 w-4 accent-brand-blue"
+                name="downloadSource"
+                onChange={() => setDownloadSource("upload")}
+                type="radio"
+                value="upload"
+              />
+              <Upload className="h-3.5 w-3.5" />
+              Upload file
+            </label>
+          </div>
+          {downloadSource === "link" ? (
+            <input
+              className="h-11 rounded-md border bg-white px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-brand-blue"
+              defaultValue={values.href}
+              name="href"
+              placeholder="/uploads/documents/member-guide.pdf or https://..."
+            />
+          ) : (
+            <input
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp,.mp4,.webm,.mov"
+              className="rounded-md border bg-white px-3 py-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue file:px-3 file:py-2 file:text-sm file:font-bold file:text-white"
+              name="downloadFile"
+              type="file"
+            />
+          )}
+        </div>
 
         <label className="grid gap-2 text-sm font-bold text-brand-ink">
           <span className="inline-flex items-center gap-2">
@@ -121,7 +159,6 @@ export function DownloadForm({
             defaultValue={values.fileType}
             name="fileType"
             placeholder="PDF"
-            required
           />
         </label>
 

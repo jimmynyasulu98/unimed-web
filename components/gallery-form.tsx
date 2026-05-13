@@ -1,8 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
-import { ArrowLeft, CalendarDays, ImageIcon, MapPin, Save } from "lucide-react";
+import { useActionState, useState } from "react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  ImageIcon,
+  LinkIcon,
+  MapPin,
+  Save,
+  Upload
+} from "lucide-react";
 import {
   createGalleryItemAction,
   updateGalleryItemAction,
@@ -44,10 +52,12 @@ export function GalleryForm({
     initialFormState
   );
   const values = state.values;
+  const [imageSource, setImageSource] = useState<"link" | "upload">("link");
 
   return (
     <form action={formAction} className="grid gap-5">
       {values.id ? <input name="id" type="hidden" value={values.id} /> : null}
+      <input name="existingImageUrl" type="hidden" value={values.imageUrl} />
 
       {state.error ? (
         <div
@@ -100,19 +110,53 @@ export function GalleryForm({
       </label>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="grid gap-2 text-sm font-bold text-brand-ink">
+        <div className="grid gap-3 rounded-md border bg-white p-4 text-sm font-bold text-brand-ink">
           <span className="inline-flex items-center gap-2">
             <ImageIcon className="h-4 w-4 text-brand-blue" />
-            Image URL or Path
+            Image
           </span>
-          <input
-            className="h-11 rounded-md border bg-white px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-brand-blue"
-            defaultValue={values.imageUrl}
-            name="imageUrl"
-            placeholder="/images/gallery.jpg or https://..."
-            required
-          />
-        </label>
+          <div className="flex flex-wrap gap-3 text-xs font-black">
+            <label className="inline-flex items-center gap-2">
+              <input
+                checked={imageSource === "link"}
+                className="h-4 w-4 accent-brand-blue"
+                name="imageSource"
+                onChange={() => setImageSource("link")}
+                type="radio"
+                value="link"
+              />
+              <LinkIcon className="h-3.5 w-3.5" />
+              Add link
+            </label>
+            <label className="inline-flex items-center gap-2">
+              <input
+                checked={imageSource === "upload"}
+                className="h-4 w-4 accent-brand-blue"
+                name="imageSource"
+                onChange={() => setImageSource("upload")}
+                type="radio"
+                value="upload"
+              />
+              <Upload className="h-3.5 w-3.5" />
+              Upload image
+            </label>
+          </div>
+          {imageSource === "link" ? (
+            <input
+              className="h-11 rounded-md border bg-white px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-brand-blue"
+              defaultValue={values.imageUrl}
+              name="imageUrl"
+              placeholder="/uploads/images/gallery.jpg or https://..."
+            />
+          ) : (
+            <input
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              className="rounded-md border bg-white px-3 py-3 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-brand-blue file:px-3 file:py-2 file:text-sm file:font-bold file:text-white"
+              name="imageFile"
+              type="file"
+            />
+          )}
+        </div>
 
         <label className="grid gap-2 text-sm font-bold text-brand-ink">
           Alt Text

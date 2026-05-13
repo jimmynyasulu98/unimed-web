@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
-import { resolveStorageUrl } from "@/lib/infrastructure-config";
+import {
+  cleanUrlLikeValue,
+  isSafeUrlOrPath,
+  resolveAttachmentField
+} from "@/lib/dashboard-attachments";
 import { prisma } from "@/lib/prisma";
 
 export type CreateAnnouncementState = {
@@ -45,6 +49,44 @@ export async function createAnnouncementAction(
     };
   }
 
+  const imageAttachment = await resolveAttachmentField({
+    assetType: "image",
+    currentValue: String(formData.get("existingImageUrl") || values.imageUrl),
+    expectedCategories: ["images"],
+    fileField: "imageFile",
+    formData,
+    label: "announcement image",
+    modeField: "imageSource",
+    urlField: "imageUrl"
+  });
+
+  if (imageAttachment.error) {
+    return {
+      values,
+      error: imageAttachment.error
+    };
+  }
+
+  const documentAttachment = await resolveAttachmentField({
+    assetType: "document",
+    currentValue: String(formData.get("existingDocumentUrl") || values.documentUrl),
+    fileField: "documentFile",
+    formData,
+    label: "announcement attachment",
+    modeField: "documentSource",
+    urlField: "documentUrl"
+  });
+
+  if (documentAttachment.error) {
+    return {
+      values,
+      error: documentAttachment.error
+    };
+  }
+
+  values.imageUrl = imageAttachment.value;
+  values.documentUrl = documentAttachment.value;
+
   const publishedAt = values.publishedAt
     ? new Date(`${values.publishedAt}T00:00:00.000Z`)
     : new Date();
@@ -61,12 +103,8 @@ export async function createAnnouncementAction(
         | "DOWNLOADS",
       excerpt: values.excerpt,
       content: values.content || null,
-      imageUrl: values.imageUrl
-        ? resolveStorageUrl(values.imageUrl, "image")
-        : null,
-      documentUrl: values.documentUrl
-        ? resolveStorageUrl(values.documentUrl, "document")
-        : null,
+      imageUrl: values.imageUrl || null,
+      documentUrl: values.documentUrl || null,
       featured: values.featured,
       published: values.published,
       publishedAt
@@ -106,6 +144,50 @@ export async function updateAnnouncementAction(
     };
   }
 
+  const imageAttachment = await resolveAttachmentField({
+    assetType: "image",
+    currentValue: String(formData.get("existingImageUrl") || values.imageUrl),
+    expectedCategories: ["images"],
+    fileField: "imageFile",
+    formData,
+    label: "announcement image",
+    modeField: "imageSource",
+    urlField: "imageUrl"
+  });
+
+  if (imageAttachment.error) {
+    return {
+      values: {
+        ...values,
+        id
+      },
+      error: imageAttachment.error
+    };
+  }
+
+  const documentAttachment = await resolveAttachmentField({
+    assetType: "document",
+    currentValue: String(formData.get("existingDocumentUrl") || values.documentUrl),
+    fileField: "documentFile",
+    formData,
+    label: "announcement attachment",
+    modeField: "documentSource",
+    urlField: "documentUrl"
+  });
+
+  if (documentAttachment.error) {
+    return {
+      values: {
+        ...values,
+        id
+      },
+      error: documentAttachment.error
+    };
+  }
+
+  values.imageUrl = imageAttachment.value;
+  values.documentUrl = documentAttachment.value;
+
   const existing = await prisma.announcement.findUnique({
     where: { id },
     select: {
@@ -138,12 +220,8 @@ export async function updateAnnouncementAction(
         | "DOWNLOADS",
       excerpt: values.excerpt,
       content: values.content || null,
-      imageUrl: values.imageUrl
-        ? resolveStorageUrl(values.imageUrl, "image")
-        : null,
-      documentUrl: values.documentUrl
-        ? resolveStorageUrl(values.documentUrl, "document")
-        : null,
+      imageUrl: values.imageUrl || null,
+      documentUrl: values.documentUrl || null,
       featured: values.featured,
       published: values.published,
       publishedAt
@@ -272,21 +350,4 @@ function cleanMultilineText(value: string) {
     .replace(/\r\n/g, "\n")
     .replace(/[ \t]+\n/g, "\n")
     .trim();
-}
-
-function cleanUrlLikeValue(value: string) {
-  return value.trim().replace(/\s/g, "%20");
-}
-
-function isSafeUrlOrPath(value: string) {
-  if (value.startsWith("/")) {
-    return !value.startsWith("//");
-  }
-
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return !value.includes(":");
-  }
 }
