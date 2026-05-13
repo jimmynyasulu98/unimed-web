@@ -33,6 +33,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getAnalyticsSummary, type AnalyticsSummary } from "@/lib/analytics";
 import { requireDashboardUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { closeExpiredVacancies } from "@/lib/vacancies";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -53,6 +54,7 @@ type DashboardData = {
   downloads: number;
   galleryPhotos: number;
   vacancies: number;
+  contactMessages: number;
   recentUpdates: Array<{
     type: string;
     title: string;
@@ -71,10 +73,10 @@ const sidebarItems = [
   { label: "Service Providers", href: "/dashboard/service-providers", icon: Stethoscope },
   { label: "Announcements", href: "/dashboard/announcements", icon: Megaphone },
   { label: "Media", href: "/dashboard/gallery", icon: ImageIcon },
-  { label: "Vacancies", href: "/vacancies", icon: BriefcaseBusiness },
+  { label: "Vacancies", href: "/dashboard/vacancies", icon: BriefcaseBusiness },
   { label: "Downloads", href: "/dashboard/downloads", icon: Download },
   { label: "File Storage", href: "/dashboard/storage", icon: Archive },
-  { label: "Contacts", href: "/contact", icon: Headphones },
+  { label: "Contacts", href: "/dashboard/contacts", icon: Headphones },
   { label: "Users", href: "/dashboard", icon: Users },
   { label: "Settings", href: "/dashboard", icon: Settings }
 ];
@@ -84,6 +86,7 @@ const quickActions = [
   { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/dashboard/service-providers/new" },
   { label: "Add Gallery Photo", icon: FileImage, tone: "gold", href: "/dashboard/gallery/new" },
+  { label: "Add Vacancy", icon: BriefcaseBusiness, tone: "green", href: "/dashboard/vacancies/new" },
   { label: "File Storage", icon: Archive, tone: "blue", href: "/dashboard/storage" }
 ];
 
@@ -160,8 +163,15 @@ export default async function DashboardPage() {
       label: "Vacancies",
       value: data.vacancies,
       suffix: "",
-      href: "/vacancies",
+      href: "/dashboard/vacancies",
       icon: BriefcaseBusiness
+    },
+    {
+      label: "New Messages",
+      value: data.contactMessages,
+      suffix: "",
+      href: "/dashboard/contacts",
+      icon: Headphones
     }
   ];
   return (
@@ -508,6 +518,8 @@ function DashboardPanel({
 
 async function getDashboardData(): Promise<DashboardData> {
   try {
+    await closeExpiredVacancies();
+
     const [
       schemes,
       providers,
@@ -515,6 +527,7 @@ async function getDashboardData(): Promise<DashboardData> {
       downloads,
       galleryPhotos,
       vacancies,
+      contactMessages,
       recentAnnouncements,
       recentDownloads,
       recentGallery,
@@ -526,6 +539,7 @@ async function getDashboardData(): Promise<DashboardData> {
       prisma.download.count({ where: { published: true } }),
       prisma.event.count({ where: { published: true } }),
       prisma.vacancy.count({ where: { status: "OPEN" } }),
+      prisma.contactSubmission.count({ where: { status: "NEW" } }),
       prisma.announcement.findMany({
         where: { published: true },
         orderBy: { publishedAt: "desc" },
@@ -554,6 +568,7 @@ async function getDashboardData(): Promise<DashboardData> {
       downloads,
       galleryPhotos,
       vacancies,
+      contactMessages,
       analytics,
       recentUpdates: [
         ...recentAnnouncements.map((item) => ({
@@ -587,6 +602,7 @@ async function getDashboardData(): Promise<DashboardData> {
       downloads: 25,
       galleryPhotos: 48,
       vacancies: 0,
+      contactMessages: 0,
       analytics: {
         todayPageViews: 0,
         weekPageViews: 0,

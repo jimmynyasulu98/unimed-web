@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
+import { closeExpiredVacancies } from "@/lib/vacancies";
 
 const pageTitle = "Vacancies | UNIMED";
 const pageDescription =
@@ -406,6 +407,8 @@ export default async function VacanciesPage() {
 
 async function getOpenVacancies(): Promise<VacancyItem[]> {
   try {
+    await closeExpiredVacancies();
+
     const vacancies = await prisma.vacancy.findMany({
       where: {
         status: "OPEN"

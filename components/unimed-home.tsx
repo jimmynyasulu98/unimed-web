@@ -120,7 +120,7 @@ const departments = [
     icon: InformationDepartmentIcon,
     title: "Information",
     image: "/ICT.jpg",
-    text: "Handles ICT related tasks including registrations, amendments and renewals."
+    text: "Drives digital operations and information management through ICT systems, registrations and amendments to support efficient and reliable services."
   }
 ];
 

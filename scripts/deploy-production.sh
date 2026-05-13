@@ -24,6 +24,13 @@ if [ ! -f ".env" ]; then
   exit 1
 fi
 
+if [ "${EUID}" -eq 0 ] && id "$APP_USER" >/dev/null 2>&1; then
+  echo "Ensuring ${APP_USER} owns application files..."
+  chown -R "$APP_USER:$APP_USER" "$APP_DIR"
+  chmod 755 "$APP_DIR"
+  chmod 600 ".env"
+fi
+
 echo "Preparing persistent upload folders..."
 mkdir -p uploads/images uploads/documents uploads/videos uploads/other
 
