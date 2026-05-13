@@ -66,11 +66,45 @@ cd /var/www/unimed-web
 ```
 
 ### 3. Configure `.env`
-configure .env first before subsequent commands and Set the real database, mail, site URL and storage values.
+
+Configure `.env` before running the deployment commands. Set the real database,
+mail, site URL and storage values.
 
 ```bash
 cp .env.example .env
 nano .env
+```
+
+### 4. Create The PostgreSQL Database
+
+Create the PostgreSQL database named in `DATABASE_URL` before running the
+deployment script. For example, if `.env` contains:
+
+```env
+DATABASE_URL="postgresql://postgres:password@HOST:5432/unimed-web?schema=public"
+```
+
+then the database must already exist:
+
+```sql
+CREATE DATABASE "unimed-web";
+```
+
+Prisma migrations create tables inside an existing database. They do not create
+the database itself. The database name must match the name in the connection
+URL.
+
+If PostgreSQL is on another machine, also allow the app server in
+`pg_hba.conf`, for example:
+
+```conf
+host    unimed-web    postgres    APP_SERVER_IP/32    scram-sha-256
+```
+
+For a local VM test subnet only, you can allow the subnet:
+
+```conf
+host    all    postgres    192.168.72.0/24    scram-sha-256
 ```
 
 
@@ -82,7 +116,7 @@ SECURE_COOKIES="false"
 
 Leave `SECURE_COOKIES` unset or empty on the real HTTPS production server.
 
-### 4. Run First Deployment
+### 5. Run First Deployment
 
 This script installs dependencies, creates upload folders, checks the database,
 runs migrations and builds the app:
@@ -97,7 +131,7 @@ Seed only during the first setup, or when you intentionally want seed data:
 RUN_SEED=1 bash scripts/deploy-production.sh
 ```
 
-### 5. Register The App As A Service
+### 6. Register The App As A Service
 
 ```bash
 sudo bash scripts/setup-production-service.sh
@@ -105,7 +139,7 @@ sudo systemctl start unimed-web
 sudo systemctl status unimed-web
 ```
 
-### 6. Configure Nginx
+### 7. Configure Nginx
 
 ```bash
 sudo DOMAIN=your-domain.example EXTRA_DOMAIN=www.your-domain.example bash scripts/setup-nginx.sh
@@ -113,7 +147,7 @@ sudo DOMAIN=your-domain.example EXTRA_DOMAIN=www.your-domain.example bash script
 ## e.g sudo DOMAIN=unimed.unima.ac.mw EXTRA_DOMAIN=www.unimed.unima.ac.mw bash scripts/setup-nginx.sh
 ```
 
-### 7. Add HTTPS
+### 8. Add HTTPS
 
 ```bash
 sudo apt install -y certbot python3-certbot-nginx

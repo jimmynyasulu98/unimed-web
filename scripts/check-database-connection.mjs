@@ -49,6 +49,9 @@ try {
   const result = await prisma.$queryRaw`select current_database() as database, current_schema() as schema, now() as now`;
   console.log("Prisma query OK:");
   console.log(JSON.stringify(result, null, 2));
+} catch (error) {
+  handleConnectionError(error, url);
+  process.exit(1);
 } finally {
   await prisma.$disconnect();
 }
@@ -88,4 +91,39 @@ function checkTcp(host, portNumber) {
       reject(error);
     });
   });
+}
+
+function handleConnectionError(error, url) {
+  const message = getErrorMessage(error);
+  const database = url.pathname.replace(/^\//, "");
+
+  console.error("Database connection failed after TCP connection succeeded.");
+
+  if (message.includes("no pg_hba.conf entry")) {
+    console.error(
+      `PostgreSQL rejected this host/user/database combination. Add a pg_hba.conf rule for database "${database}" and host "${url.hostname}".`
+    );
+    console.error(
+      "Example for this VM test subnet: host    all    postgres    192.168.72.0/24    scram-sha-256"
+    );
+  } else if (
+    message.includes("does not exist") ||
+    message.includes("database") && message.includes("not exist")
+  ) {
+    console.error(
+      `Database "${database}" does not exist yet. Create it first, then rerun migrations.`
+    );
+  } else {
+    console.error(message);
+  }
+}
+
+function getErrorMessage(error) {
+  const messages = [
+    error?.message,
+    error?.meta?.driverAdapterError?.cause?.originalMessage,
+    error?.meta?.driverAdapterError?.cause?.message
+  ].filter(Boolean);
+
+  return messages.join("\n");
 }
