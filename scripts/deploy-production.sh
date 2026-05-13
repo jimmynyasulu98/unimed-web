@@ -44,6 +44,15 @@ if [ "$RUN_GIT_PULL" = "1" ]; then
   run_app "git pull"
 fi
 
+if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet "$SERVICE_NAME"; then
+  echo "Stopping ${SERVICE_NAME} before replacing build output..."
+  if [ "${EUID}" -eq 0 ]; then
+    systemctl stop "$SERVICE_NAME"
+  else
+    sudo systemctl stop "$SERVICE_NAME"
+  fi
+fi
+
 echo "Installing dependencies..."
 run_app "npm ci"
 
