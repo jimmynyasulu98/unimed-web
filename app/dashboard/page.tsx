@@ -198,7 +198,7 @@ export default async function DashboardPage() {
           <p className="dashboard-sidebar-copy px-3 py-4 text-xs font-black uppercase text-brand-gold">
             UNIMED CMS
           </p>
-          <nav className="grid gap-1">
+          <nav className="grid min-h-0 gap-1 overflow-y-auto pr-1">
             {sidebarItems.map(({ active, href, icon: Icon, label }) => (
               <Link
                 className={`dashboard-sidebar-link flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-bold transition ${

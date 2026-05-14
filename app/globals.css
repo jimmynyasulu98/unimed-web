@@ -53,6 +53,11 @@
       width: 18rem;
     }
 
+    .dashboard-sidebar nav {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--primary)) transparent;
+    }
+
     .dashboard-main {
       padding-left: 18rem;
     }
