@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useActionState } from "react";
 import {
@@ -7,7 +8,9 @@ import {
   Archive,
   Copy,
   Download,
+  ExternalLink,
   FileArchive,
+  FileIcon,
   FileText,
   ImageIcon,
   Upload,
@@ -20,7 +23,11 @@ import {
   type UploadActionState
 } from "@/app/dashboard/storage/actions";
 import { Button } from "@/components/ui/button";
-import type { UploadCategory, UploadFolderSummary } from "@/lib/local-storage";
+import type {
+  UploadCategory,
+  UploadFolderSummary,
+  UploadStoredFile
+} from "@/lib/local-storage";
 
 const uploadInitialState: UploadActionState = {};
 const importInitialState: ImportZipActionState = {};
@@ -241,6 +248,169 @@ export function StorageManager({
           );
         })}
       </section>
+
+      {!storageError ? (
+        <section className="grid gap-4">
+          <div className="rounded-md border bg-white p-5 shadow-soft">
+            <p className="text-sm font-black uppercase tracking-[0.16em] text-brand-gold">
+              Media Library
+            </p>
+            <h2 className="mt-2 text-2xl font-black text-brand-navy">
+              Uploaded files
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+              Browse existing uploads, preview supported files and copy public
+              paths for use in gallery photos, announcements, downloads or
+              vacancies.
+            </p>
+          </div>
+
+          {folders.map((folder) => {
+            const Icon = categoryIcons[folder.category];
+
+            return (
+              <section
+                className="rounded-md border bg-white p-5 shadow-soft"
+                key={`library-${folder.category}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-brand-blue">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-black text-brand-navy">
+                        {formatCategory(folder.category)}
+                      </h3>
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        {folder.fileCount} files, {formatBytes(folder.totalBytes)}
+                      </p>
+                    </div>
+                  </div>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/dashboard/storage/export/${folder.category}`}>
+                      <Download className="h-4 w-4" />
+                      Export Zip
+                    </Link>
+                  </Button>
+                </div>
+
+                {folder.files.length ? (
+                  <div className="mt-4 grid gap-3">
+                    {folder.files.map((file) => (
+                      <StorageFileItem file={file} key={file.relativePath} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-md border bg-secondary/40 p-6 text-center text-sm font-semibold text-muted-foreground">
+                    No files in this folder yet.
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+function StorageFileItem({ file }: { file: UploadStoredFile }) {
+  return (
+    <details className="group rounded-md border bg-white p-4">
+      <summary className="grid cursor-pointer list-none gap-3 md:grid-cols-[44px_1fr_auto] md:items-center [&::-webkit-details-marker]:hidden">
+        <div className="flex h-11 w-11 items-center justify-center rounded-md bg-secondary text-brand-blue">
+          <FileTypeIcon file={file} />
+        </div>
+        <div className="min-w-0">
+          <p className="break-all text-sm font-black text-brand-navy">
+            {file.fileName}
+          </p>
+          <p className="mt-1 break-all text-xs font-semibold text-muted-foreground">
+            {file.publicUrl}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-bold text-muted-foreground">
+            <span>{formatBytes(file.size)}</span>
+            <span>{file.mimeType}</span>
+            <span>{formatDateTime(file.modifiedAt)}</span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 md:justify-end">
+          <CopyButton value={file.publicUrl} />
+          <Button asChild size="sm" variant="outline">
+            <a href={file.publicUrl} rel="noopener noreferrer" target="_blank">
+              <ExternalLink className="h-4 w-4" />
+              Open
+            </a>
+          </Button>
+        </div>
+      </summary>
+
+      <div className="mt-4 border-t pt-4">
+        <FilePreview file={file} />
+      </div>
+    </details>
+  );
+}
+
+function CopyButton({ value }: { value: string }) {
+  return (
+    <Button
+      onClick={() => navigator.clipboard?.writeText(value)}
+      size="sm"
+      type="button"
+      variant="gold"
+    >
+      <Copy className="h-4 w-4" />
+      Copy Path
+    </Button>
+  );
+}
+
+function FilePreview({ file }: { file: UploadStoredFile }) {
+  if (file.category === "images") {
+    return (
+      <div className="relative h-[420px] overflow-hidden rounded-md border bg-secondary">
+        <Image
+          alt={file.fileName}
+          className="object-contain"
+          fill
+          sizes="(min-width: 1024px) 900px, 100vw"
+          src={file.publicUrl}
+        />
+      </div>
+    );
+  }
+
+  if (file.category === "videos") {
+    return (
+      <video
+        className="max-h-[420px] w-full rounded-md border bg-black"
+        controls
+        src={file.publicUrl}
+      />
+    );
+  }
+
+  if (file.mimeType === "application/pdf") {
+    return (
+      <iframe
+        className="h-[520px] w-full rounded-md border bg-secondary"
+        src={file.publicUrl}
+        title={file.fileName}
+      />
+    );
+  }
+
+  return (
+    <div className="rounded-md border bg-secondary/40 p-5 text-sm leading-6 text-muted-foreground">
+      <p className="font-semibold text-brand-navy">
+        Preview is not available for this file type.
+      </p>
+      <p className="mt-1">
+        Use Open to view/download it, or copy the public path to use it in a
+        CMS form.
+      </p>
     </div>
   );
 }
@@ -290,4 +460,27 @@ function formatBytes(bytes: number) {
   const value = bytes / 1024 ** unitIndex;
 
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unitIndex]}`;
+}
+
+function formatDateTime(date: Date | string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(date));
+}
+
+function FileTypeIcon({ file }: { file: UploadStoredFile }) {
+  if (file.category === "images") {
+    return <ImageIcon className="h-5 w-5" />;
+  }
+
+  if (file.category === "videos") {
+    return <Video className="h-5 w-5" />;
+  }
+
+  if (file.category === "documents") {
+    return <FileText className="h-5 w-5" />;
+  }
+
+  return <FileIcon className="h-5 w-5" />;
 }

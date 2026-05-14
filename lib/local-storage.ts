@@ -18,7 +18,18 @@ export type StoredUpload = {
 export type UploadFolderSummary = {
   category: UploadCategory;
   fileCount: number;
+  files: UploadStoredFile[];
   totalBytes: number;
+};
+
+export type UploadStoredFile = {
+  category: UploadCategory;
+  fileName: string;
+  mimeType: string;
+  modifiedAt: string;
+  publicUrl: string;
+  relativePath: string;
+  size: number;
 };
 
 const uploadCategories: UploadCategory[] = [
@@ -189,10 +200,28 @@ export async function getUploadFolderSummaries(): Promise<UploadFolderSummary[]>
   return Promise.all(
     uploadCategories.map(async (category) => {
       const files = await listFiles(path.join(getUploadRoot(), category));
+      const storedFiles = files
+        .map((file) => {
+          const relativePath = path
+            .relative(getUploadRoot(), file.path)
+            .replace(/\\/g, "/");
+
+          return {
+            category,
+            fileName: path.basename(file.path),
+            mimeType: getMimeType(file.path),
+            modifiedAt: file.modifiedAt.toISOString(),
+            publicUrl: toPublicUploadUrl(relativePath),
+            relativePath,
+            size: file.size
+          };
+        })
+        .sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
 
       return {
         category,
         fileCount: files.length,
+        files: storedFiles,
         totalBytes: files.reduce((total, file) => total + file.size, 0)
       };
     })
@@ -330,7 +359,7 @@ function assertUploadCategory(value: string): asserts value is UploadCategory {
 
 async function listFiles(directory: string) {
   const entries = await fs.readdir(directory, { withFileTypes: true });
-  const files: Array<{ path: string; size: number }> = [];
+  const files: Array<{ modifiedAt: Date; path: string; size: number }> = [];
 
   for (const entry of entries) {
     const entryPath = path.join(directory, entry.name);
@@ -339,7 +368,7 @@ async function listFiles(directory: string) {
       files.push(...(await listFiles(entryPath)));
     } else if (entry.isFile()) {
       const stat = await fs.stat(entryPath);
-      files.push({ path: entryPath, size: stat.size });
+      files.push({ modifiedAt: stat.mtime, path: entryPath, size: stat.size });
     }
   }
 
