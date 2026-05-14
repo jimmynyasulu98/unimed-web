@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 
 export const SESSION_COOKIE_NAME = "unimed_session";
 
-const SESSION_DURATION_DAYS = 7;
+const SESSION_DURATION_DAYS = 1;
 
 export type AuthUser = {
   id: string;

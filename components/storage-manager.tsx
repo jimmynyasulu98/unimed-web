@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import {
   ArrowLeft,
   Archive,
@@ -354,15 +354,41 @@ function StorageFileItem({ file }: { file: UploadStoredFile }) {
 }
 
 function CopyButton({ value }: { value: string }) {
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+
+  useEffect(() => {
+    if (status === "idle") {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setStatus("idle"), 1800);
+
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  async function copyValue() {
+    try {
+      await navigator.clipboard?.writeText(value);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
+    }
+  }
+
   return (
     <Button
-      onClick={() => navigator.clipboard?.writeText(value)}
+      aria-live="polite"
+      onClick={copyValue}
       size="sm"
       type="button"
-      variant="gold"
+      variant={status === "failed" ? "outline" : "gold"}
     >
       <Copy className="h-4 w-4" />
-      Copy Path
+      {status === "copied"
+        ? "Copied"
+        : status === "failed"
+          ? "Copy Failed"
+          : "Copy Path"}
     </Button>
   );
 }

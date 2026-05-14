@@ -84,10 +84,9 @@ deployment script. For example, if `.env` contains:
 DATABASE_URL="postgresql://postgres:password@HOST:5432/unimed-web?schema=public"
 ```
 
-then the database must already exist:
-
+then the database must already exist:  the database name should much the name in the DATABASE_URL string above
 ```sql
-CREATE DATABASE "unimed-web";
+CREATE DATABASE "unimed-web"; 
 ```
 
 Prisma migrations create tables inside an existing database. They do not create
@@ -126,7 +125,6 @@ bash scripts/deploy-production.sh
 ```
 
 Seed only during the first setup, or when you intentionally want seed data:
-
 ```bash
 RUN_SEED=1 bash scripts/deploy-production.sh
 ```
@@ -163,10 +161,16 @@ sudo certbot --nginx -d your-domain.example -d www.your-domain.example
 
 ## Updating Production
 
-From `/var/www/unimed-web`:
+After every code update or `git pull`, run the deployment script. Do not only
+pull the repository and restart the service. The script installs dependencies,
+regenerates Prisma Client, checks the database, applies migrations, rebuilds
+Next.js, fixes file ownership and restarts `unimed-web`.
+
+From `/var/www/unimed-web`, use:
+
 
 ```bash
-sudo env RUN_GIT_PULL=1 APP_DIR=/var/www/unimed-web bash scripts/deploy-production.sh
+sudo env APP_DIR=/var/www/unimed-web bash scripts/deploy-production.sh
 ```
 
 Do not delete the `uploads` folder during deployments. It contains dashboard

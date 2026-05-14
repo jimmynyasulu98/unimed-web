@@ -152,3 +152,14 @@ not require editing application components.
 5. Add image/CDN hostnames to `STORAGE_IMAGE_HOSTS`.
 6. Run `npx prisma migrate deploy`.
 7. Run `npm run build`.
+
+For self-hosted production updates, run the production deployment script after
+every `git pull` or code copy:
+
+```bash
+sudo env RUN_GIT_PULL=1 APP_DIR=/var/www/unimed-web bash scripts/deploy-production.sh
+```
+
+If the code has already been pulled manually, omit `RUN_GIT_PULL=1` but still
+run the script so dependencies, Prisma Client, migrations, the Next.js build,
+permissions and the systemd restart all stay in sync.
