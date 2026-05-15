@@ -59,7 +59,7 @@ export function Footer() {
             <Logo />
           </div>
           <p className="mt-5 max-w-xs text-sm leading-6 text-white/75">
-            Quality healthcare for the UNIMA Community. We are dedicated to the
+            Quality healthcare for the UNIMED Community. We are dedicated to the
             health and well-being of staff, their dependents.
           </p>
           <div className="mt-6 flex gap-4">

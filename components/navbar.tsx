@@ -8,10 +8,12 @@ import {
   Mail,
   Menu,
   Phone,
-  Twitter
+  Twitter,
+  X
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { siteConfig } from "@/lib/site-config";
@@ -35,7 +37,23 @@ const mediaItems = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = mobileMenuPath === pathname;
   const mediaActive = mediaItems.some((item) => pathname === item.href);
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => setMobileMenuPath(null);
+  const toggleMobileMenu = () => {
+    setMobileMenuPath((openPath) => (openPath === pathname ? null : pathname));
+  };
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -121,63 +139,93 @@ export function Navbar() {
             </Link>
           </Button>
         </div>
-        <details className="group relative md:hidden">
-          <summary
+        <div className="md:hidden">
+          <button
+            type="button"
             aria-label="Open menu"
-            className="mr-4 flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90 [&::-webkit-details-marker]:hidden"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={toggleMobileMenu}
+            className="mr-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            <Menu className="h-5 w-5" />
-          </summary>
-          <div className="absolute right-4 top-full z-50 mt-3 w-[86vw] max-w-sm rounded-md border bg-background p-6 shadow-lg">
-            <Logo />
-            <div className="mt-8 grid gap-2">
-              {navItems.flatMap((item) => {
-                if (item.label === "Media") {
-                  return [
-                    <details
-                      key={item.label}
-                      className="group/media"
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary [&::-webkit-details-marker]:hidden">
-                        {item.label}
-                        <ChevronDown className="h-4 w-4 transition-transform group-open/media:rotate-180" />
-                      </summary>
-                      <div className="grid gap-1 pb-2">
-                        {mediaItems.map((subItem) => (
-                          <Link
-                            key={subItem.label}
-                            className="ml-4 rounded-md px-3 py-2 text-sm font-bold text-brand-ink hover:bg-secondary"
-                            href={subItem.href}
-                          >
-                            {subItem.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </details>
-                  ];
-                }
-                return [
-                  <Link
-                    className="rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary"
-                    href={item.href}
-                    key={item.label}
-                  >
-                    {item.label}
-                  </Link>
-                ];
-              })}
-            </div>
-            <Button asChild className="mt-6 w-full" variant="gold">
-              <Link
-                href={siteConfig.portalUrl}
-                aria-label="Portal link to UNIMED-MIS"
-                title="UNIMED-MIS portal link will be updated once deployed"
+            {mobileMenuOpen ? (
+              <X className="h-5 w-5" />
+            ) : (
+              <Menu className="h-5 w-5" />
+            )}
+          </button>
+          {mobileMenuOpen ? (
+            <>
+              <button
+                type="button"
+                aria-label="Close menu"
+                className="fixed inset-0 top-[8.25rem] z-40 bg-brand-navy/25 backdrop-blur-[1px]"
+                onClick={closeMobileMenu}
+              />
+              <nav
+                id="mobile-navigation"
+                className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] top-[8.75rem] z-50 overflow-y-auto rounded-md border bg-background p-6 shadow-lg"
               >
-                Portal
-              </Link>
-            </Button>
-          </div>
-        </details>
+                <Link href="/" aria-label="UNIMED home" onClick={closeMobileMenu}>
+                  <Logo />
+                </Link>
+                <div className="mt-8 grid gap-2">
+                  {navItems.flatMap((item) => {
+                    if (item.label === "Media") {
+                      return [
+                        <details
+                          key={item.label}
+                          className="group/media"
+                        >
+                          <summary className="flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-3 text-base font-bold text-brand-ink hover:bg-secondary [&::-webkit-details-marker]:hidden">
+                            {item.label}
+                            <ChevronDown className="h-4 w-4 transition-transform group-open/media:rotate-180" />
+                          </summary>
+                          <div className="grid gap-1 pb-2">
+                            {mediaItems.map((subItem) => (
+                              <Link
+                                key={subItem.label}
+                                className="ml-4 rounded-md px-3 py-2 text-sm font-bold text-brand-ink hover:bg-secondary"
+                                href={subItem.href}
+                                onClick={closeMobileMenu}
+                              >
+                                {subItem.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </details>
+                      ];
+                    }
+                    return [
+                      <Link
+                        className={`rounded-md px-3 py-3 text-base font-bold hover:bg-secondary ${
+                          pathname === item.href
+                            ? "bg-secondary text-brand-blue"
+                            : "text-brand-ink"
+                        }`}
+                        href={item.href}
+                        key={item.label}
+                        onClick={closeMobileMenu}
+                      >
+                        {item.label}
+                      </Link>
+                    ];
+                  })}
+                </div>
+                <Button asChild className="mt-6 w-full" variant="gold">
+                  <Link
+                    href={siteConfig.portalUrl}
+                    aria-label="Portal link to UNIMED-MIS"
+                    title="UNIMED-MIS portal link will be updated once deployed"
+                    onClick={closeMobileMenu}
+                  >
+                    Portal
+                  </Link>
+                </Button>
+              </nav>
+            </>
+          ) : null}
+        </div>
       </div>
     </header>
   );
