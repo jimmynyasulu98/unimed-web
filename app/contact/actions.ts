@@ -111,12 +111,22 @@ export async function submitContactMessage(
       }
     });
 
+    const copyRecipients = await prisma.contactNotificationRecipient.findMany({
+      orderBy: {
+        email: "asc"
+      },
+      select: {
+        email: true
+      }
+    });
+
     await sendContactNotification({
       firstName: values.firstName,
       lastName: values.lastName,
       email: values.email.toLowerCase(),
       subject: values.subject,
-      message: values.message
+      message: values.message,
+      copyTo: copyRecipients.map((recipient) => recipient.email)
     }).catch((error) => {
       console.error("Failed to send contact notification email", error);
     });

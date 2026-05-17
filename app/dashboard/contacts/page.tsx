@@ -7,10 +7,14 @@ import {
   Inbox,
   type LucideIcon,
   Mail,
+  MailPlus,
   MessageSquareText,
+  Plus,
   ShieldAlert,
 } from "lucide-react";
 import {
+  addContactNotificationRecipientAction,
+  deleteContactNotificationRecipientAction,
   deleteContactSubmissionAction,
   updateContactSubmissionStatusAction
 } from "@/app/dashboard/contacts/actions";
@@ -35,7 +39,7 @@ export const metadata: Metadata = {
 export default async function DashboardContactsPage() {
   await requireDashboardUser();
 
-  const [messages, counts] = await Promise.all([
+  const [messages, counts, notificationRecipients] = await Promise.all([
     prisma.contactSubmission.findMany({
       orderBy: {
         createdAt: "desc"
@@ -57,6 +61,16 @@ export default async function DashboardContactsPage() {
       by: ["status"],
       _count: {
         _all: true
+      }
+    }),
+    prisma.contactNotificationRecipient.findMany({
+      orderBy: {
+        email: "asc"
+      },
+      select: {
+        id: true,
+        email: true,
+        createdAt: true
       }
     })
   ]);
@@ -131,6 +145,80 @@ export default async function DashboardContactsPage() {
                 <p className="text-2xl font-black">{messages.length}</p>
               </div>
             </div>
+
+            <section className="mt-5 rounded-md border bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2 text-brand-blue">
+                    <MailPlus className="h-5 w-5" />
+                    <h2 className="text-lg font-black">
+                      Contact Email Copies
+                    </h2>
+                  </div>
+                  <p className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
+                    Add email addresses that should receive a copy of every
+                    message submitted through the contact form.
+                  </p>
+                </div>
+                <span className="rounded-md bg-secondary px-3 py-2 text-xs font-black text-brand-navy">
+                  {notificationRecipients.length} configured
+                </span>
+              </div>
+
+              <form
+                action={addContactNotificationRecipientAction}
+                className="mt-4 flex flex-col gap-3 sm:flex-row"
+              >
+                <label className="flex-1">
+                  <span className="sr-only">Copy recipient email address</span>
+                  <input
+                    autoComplete="email"
+                    className="h-11 w-full rounded-md border px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    inputMode="email"
+                    maxLength={160}
+                    name="email"
+                    placeholder="recipient@example.com"
+                    required
+                    type="email"
+                  />
+                </label>
+                <Button type="submit" variant="gold">
+                  <Plus className="h-4 w-4" />
+                  Add Email
+                </Button>
+              </form>
+
+              <div className="mt-4 grid gap-2">
+                {notificationRecipients.map((recipient) => (
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-secondary/40 px-3 py-2"
+                    key={recipient.id}
+                  >
+                    <div>
+                      <p className="text-sm font-black text-brand-navy">
+                        {recipient.email}
+                      </p>
+                      <p className="text-xs font-semibold text-muted-foreground">
+                        Added {formatDateTime(recipient.createdAt)}
+                      </p>
+                    </div>
+                    <DeleteConfirmButton
+                      action={deleteContactNotificationRecipientAction}
+                      description="This email address will stop receiving copies of contact form messages."
+                      id={recipient.id}
+                      itemName={recipient.email}
+                      title="Remove copy recipient?"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {notificationRecipients.length === 0 ? (
+                <div className="mt-4 rounded-md border border-dashed bg-secondary/30 p-4 text-sm font-semibold text-muted-foreground">
+                  No dashboard copy recipients have been added yet.
+                </div>
+              ) : null}
+            </section>
 
             <div className="mt-5 grid gap-3">
               {messages.map((message) => {

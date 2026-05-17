@@ -373,6 +373,15 @@ model ContactSubmission {
   @@map("contact_submissions")
 }
 
+model ContactNotificationRecipient {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("contact_notification_recipients")
+}
+
 model PageView {
   id          String   @id @default(uuid())
   path        String
