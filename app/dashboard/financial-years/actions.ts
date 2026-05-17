@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export type FinancialYearFormState = {
@@ -21,7 +22,7 @@ export async function createFinancialYearAction(
   _previousState: FinancialYearFormState,
   formData: FormData
 ): Promise<FinancialYearFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getFinancialYearValues(formData);
   const error = validateFinancialYear(values);
@@ -35,7 +36,7 @@ export async function createFinancialYearAction(
 
   const slug = await buildUniqueSlug(values.label);
 
-  await prisma.financialYear.create({
+  const financialYear = await prisma.financialYear.create({
     data: {
       label: values.label,
       slug,
@@ -46,6 +47,15 @@ export async function createFinancialYearAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Financial year",
+    entityId: financialYear.id,
+    entityLabel: financialYear.label,
+    summary: `Created financial year "${financialYear.label}".`
+  });
+
   await revalidateFinancialYearPaths();
   redirect("/dashboard/financial-years");
 }
@@ -54,7 +64,7 @@ export async function updateFinancialYearAction(
   _previousState: FinancialYearFormState,
   formData: FormData
 ): Promise<FinancialYearFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getFinancialYearValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -95,7 +105,7 @@ export async function updateFinancialYearAction(
     };
   }
 
-  await prisma.financialYear.update({
+  const financialYear = await prisma.financialYear.update({
     where: { id },
     data: {
       label: values.label,
@@ -104,6 +114,15 @@ export async function updateFinancialYearAction(
       sortOrder: Number(values.sortOrder || 0),
       published: values.published
     }
+  });
+
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Financial year",
+    entityId: financialYear.id,
+    entityLabel: financialYear.label,
+    summary: `Updated financial year "${financialYear.label}".`
   });
 
   await revalidateFinancialYearPaths();

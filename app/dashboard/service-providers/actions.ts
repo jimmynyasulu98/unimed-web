@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export type ServiceProviderFormState = {
@@ -38,7 +39,7 @@ export async function createServiceProviderAction(
   _previousState: ServiceProviderFormState,
   formData: FormData
 ): Promise<ServiceProviderFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getServiceProviderValues(formData);
   const error = validateServiceProvider(values);
@@ -52,7 +53,7 @@ export async function createServiceProviderAction(
 
   const slug = await buildUniqueSlug(values.name, values.region, values.district);
 
-  await prisma.serviceProvider.create({
+  const provider = await prisma.serviceProvider.create({
     data: {
       name: values.name,
       slug,
@@ -72,6 +73,15 @@ export async function createServiceProviderAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Service provider",
+    entityId: provider.id,
+    entityLabel: provider.name,
+    summary: `Created service provider "${provider.name}".`
+  });
+
   revalidateServiceProviderPaths();
   redirect("/dashboard/service-providers");
 }
@@ -80,7 +90,7 @@ export async function updateServiceProviderAction(
   _previousState: ServiceProviderFormState,
   formData: FormData
 ): Promise<ServiceProviderFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getServiceProviderValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -121,7 +131,7 @@ export async function updateServiceProviderAction(
     };
   }
 
-  await prisma.serviceProvider.update({
+  const provider = await prisma.serviceProvider.update({
     where: { id },
     data: {
       name: values.name,
@@ -141,12 +151,21 @@ export async function updateServiceProviderAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Service provider",
+    entityId: provider.id,
+    entityLabel: provider.name,
+    summary: `Updated service provider "${provider.name}".`
+  });
+
   revalidateServiceProviderPaths();
   redirect("/dashboard/service-providers");
 }
 
 export async function deleteServiceProviderAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -157,13 +176,23 @@ export async function deleteServiceProviderAction(formData: FormData) {
   const existing = await prisma.serviceProvider.findUnique({
     where: { id },
     select: {
-      id: true
+      id: true,
+      name: true
     }
   });
 
   if (existing) {
     await prisma.serviceProvider.delete({
       where: { id }
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Service provider",
+      entityId: existing.id,
+      entityLabel: existing.name,
+      summary: `Deleted service provider "${existing.name}".`
     });
 
     revalidateServiceProviderPaths();

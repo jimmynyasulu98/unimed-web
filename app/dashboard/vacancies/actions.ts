@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import {
   cleanUrlLikeValue,
   isSafeUrlOrPath,
@@ -34,7 +35,7 @@ export async function createVacancyAction(
   _previousState: VacancyFormState,
   formData: FormData
 ): Promise<VacancyFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getVacancyValues(formData);
   const error = validateVacancy(values);
@@ -64,7 +65,7 @@ export async function createVacancyAction(
   const slug = await buildUniqueSlug(values.title);
   const status = normalizeStatus(values.status);
 
-  await prisma.vacancy.create({
+  const vacancy = await prisma.vacancy.create({
     data: {
       title: values.title,
       slug,
@@ -81,6 +82,15 @@ export async function createVacancyAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Vacancy",
+    entityId: vacancy.id,
+    entityLabel: vacancy.title,
+    summary: `Created vacancy "${vacancy.title}".`
+  });
+
   revalidateVacancyPaths(slug);
   redirect("/dashboard/vacancies");
 }
@@ -89,7 +99,7 @@ export async function updateVacancyAction(
   _previousState: VacancyFormState,
   formData: FormData
 ): Promise<VacancyFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getVacancyValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -156,7 +166,7 @@ export async function updateVacancyAction(
 
   const status = normalizeStatus(values.status);
 
-  await prisma.vacancy.update({
+  const vacancy = await prisma.vacancy.update({
     where: { id },
     data: {
       title: values.title,
@@ -173,12 +183,21 @@ export async function updateVacancyAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Vacancy",
+    entityId: vacancy.id,
+    entityLabel: vacancy.title,
+    summary: `Updated vacancy "${vacancy.title}".`
+  });
+
   revalidateVacancyPaths(existing.slug);
   redirect("/dashboard/vacancies");
 }
 
 export async function deleteVacancyAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -189,13 +208,23 @@ export async function deleteVacancyAction(formData: FormData) {
   const existing = await prisma.vacancy.findUnique({
     where: { id },
     select: {
-      slug: true
+      slug: true,
+      title: true
     }
   });
 
   if (existing) {
     await prisma.vacancy.delete({
       where: { id }
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Vacancy",
+      entityId: id,
+      entityLabel: existing.title,
+      summary: `Deleted vacancy "${existing.title}".`
     });
 
     revalidateVacancyPaths(existing.slug);

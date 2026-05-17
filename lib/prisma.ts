@@ -26,5 +26,9 @@ function isCurrentPrismaClient(
     return false;
   }
 
-  return "passwordResetToken" in client;
+  return (
+    "passwordResetToken" in client &&
+    "contactNotificationRecipient" in client &&
+    "auditLog" in client
+  );
 }

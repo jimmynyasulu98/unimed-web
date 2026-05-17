@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import {
   cleanUrlLikeValue,
   isSafeUrlOrPath,
@@ -40,7 +41,7 @@ export async function createGalleryItemAction(
   _previousState: GalleryFormState,
   formData: FormData
 ): Promise<GalleryFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getGalleryValues(formData);
   const error = validateGalleryItem(values, { validateImage: false });
@@ -74,7 +75,7 @@ export async function createGalleryItemAction(
 
   const slug = await buildUniqueSlug(values.title);
 
-  await prisma.event.create({
+  const galleryItem = await prisma.event.create({
     data: {
       title: values.title,
       slug,
@@ -96,6 +97,15 @@ export async function createGalleryItemAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Gallery item",
+    entityId: galleryItem.id,
+    entityLabel: galleryItem.title,
+    summary: `Created gallery item "${galleryItem.title}".`
+  });
+
   revalidateGalleryPaths();
   redirect("/dashboard/gallery");
 }
@@ -104,7 +114,7 @@ export async function updateGalleryItemAction(
   _previousState: GalleryFormState,
   formData: FormData
 ): Promise<GalleryFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getGalleryValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -169,7 +179,7 @@ export async function updateGalleryItemAction(
     };
   }
 
-  await prisma.event.update({
+  const galleryItem = await prisma.event.update({
     where: { id },
     data: {
       title: values.title,
@@ -191,12 +201,21 @@ export async function updateGalleryItemAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Gallery item",
+    entityId: galleryItem.id,
+    entityLabel: galleryItem.title,
+    summary: `Updated gallery item "${galleryItem.title}".`
+  });
+
   revalidateGalleryPaths();
   redirect("/dashboard/gallery");
 }
 
 export async function deleteGalleryItemAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -204,11 +223,27 @@ export async function deleteGalleryItemAction(formData: FormData) {
     redirect("/dashboard/gallery");
   }
 
-  await prisma.event
-    .delete({
+  const existing = await prisma.event.findUnique({
+    where: { id },
+    select: {
+      title: true
+    }
+  });
+
+  if (existing) {
+    await prisma.event.delete({
       where: { id }
-    })
-    .catch(() => null);
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Gallery item",
+      entityId: id,
+      entityLabel: existing.title,
+      summary: `Deleted gallery item "${existing.title}".`
+    });
+  }
 
   revalidateGalleryPaths();
   redirect("/dashboard/gallery");

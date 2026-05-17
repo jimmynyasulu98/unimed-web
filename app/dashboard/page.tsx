@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   CalendarDays,
   ChevronDown,
+  Clock,
   Download,
   FileImage,
   FileText,
@@ -77,7 +78,8 @@ const sidebarItems = [
   { label: "Downloads", href: "/dashboard/downloads", icon: Download },
   { label: "File Storage", href: "/dashboard/storage", icon: Archive },
   { label: "Contacts", href: "/dashboard/contacts", icon: Headphones },
-  { label: "Users", href: "/dashboard", icon: Users },
+  { label: "Users", href: "/dashboard/users", icon: Users },
+  { label: "Audit Log", href: "/dashboard/audit", icon: Clock },
   { label: "Settings", href: "/dashboard", icon: Settings }
 ];
 

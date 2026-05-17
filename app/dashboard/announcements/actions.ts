@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import {
   cleanUrlLikeValue,
   isSafeUrlOrPath,
@@ -37,7 +38,7 @@ export async function createAnnouncementAction(
   _previousState: CreateAnnouncementState,
   formData: FormData
 ): Promise<CreateAnnouncementState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
   const values = getAnnouncementValues(formData);
 
   const error = validateAnnouncement(values);
@@ -92,7 +93,7 @@ export async function createAnnouncementAction(
     : new Date();
   const slug = await buildUniqueSlug(values.title);
 
-  await prisma.announcement.create({
+  const announcement = await prisma.announcement.create({
     data: {
       title: values.title,
       slug,
@@ -111,6 +112,15 @@ export async function createAnnouncementAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Announcement",
+    entityId: announcement.id,
+    entityLabel: announcement.title,
+    summary: `Created announcement "${announcement.title}".`
+  });
+
   revalidateAnnouncementPaths(slug);
 
   redirect("/dashboard/announcements");
@@ -120,7 +130,7 @@ export async function updateAnnouncementAction(
   _previousState: CreateAnnouncementState,
   formData: FormData
 ): Promise<CreateAnnouncementState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getAnnouncementValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -191,7 +201,8 @@ export async function updateAnnouncementAction(
   const existing = await prisma.announcement.findUnique({
     where: { id },
     select: {
-      slug: true
+      slug: true,
+      title: true
     }
   });
 
@@ -209,7 +220,7 @@ export async function updateAnnouncementAction(
     ? new Date(`${values.publishedAt}T00:00:00.000Z`)
     : new Date();
 
-  await prisma.announcement.update({
+  const announcement = await prisma.announcement.update({
     where: { id },
     data: {
       title: values.title,
@@ -228,13 +239,22 @@ export async function updateAnnouncementAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Announcement",
+    entityId: announcement.id,
+    entityLabel: announcement.title,
+    summary: `Updated announcement "${announcement.title}".`
+  });
+
   revalidateAnnouncementPaths(existing.slug);
 
   redirect("/dashboard/announcements");
 }
 
 export async function deleteAnnouncementAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -245,13 +265,23 @@ export async function deleteAnnouncementAction(formData: FormData) {
   const existing = await prisma.announcement.findUnique({
     where: { id },
     select: {
-      slug: true
+      slug: true,
+      title: true
     }
   });
 
   if (existing) {
     await prisma.announcement.delete({
       where: { id }
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Announcement",
+      entityId: id,
+      entityLabel: existing.title,
+      summary: `Deleted announcement "${existing.title}".`
     });
 
     revalidateAnnouncementPaths(existing.slug);

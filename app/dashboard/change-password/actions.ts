@@ -8,6 +8,7 @@ import {
   SESSION_COOKIE_NAME,
   verifyPassword
 } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
 export type ChangePasswordState = {
@@ -104,6 +105,15 @@ export async function changePasswordAction(
     data: {
       usedAt: new Date()
     }
+  });
+
+  await logAuditEvent({
+    actor: user,
+    action: "PASSWORD",
+    entityType: "User",
+    entityId: user.id,
+    entityLabel: user.email,
+    summary: `${user.email} changed their password.`
   });
 
   return {

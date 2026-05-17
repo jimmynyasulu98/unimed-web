@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import { defaultFinancialYear } from "@/lib/cover-benefits.mjs";
 import { prisma } from "@/lib/prisma";
 
@@ -63,7 +64,7 @@ export async function createCoverAction(
   _previousState: CoverFormState,
   formData: FormData
 ): Promise<CoverFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getCoverValues(formData);
   const error = validateCover(values);
@@ -78,7 +79,7 @@ export async function createCoverAction(
   const slug = await buildUniqueSlug(values.title);
   const financialYear = await getActiveFinancialYear();
 
-  await prisma.cover.create({
+  const cover = await prisma.cover.create({
     data: {
       title: values.title,
       slug,
@@ -114,6 +115,15 @@ export async function createCoverAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Scheme cover",
+    entityId: cover.id,
+    entityLabel: cover.title,
+    summary: `Created scheme cover "${cover.title}".`
+  });
+
   revalidateCoverPaths(slug);
   redirect("/dashboard/schemes");
 }
@@ -122,7 +132,7 @@ export async function updateCoverAction(
   _previousState: CoverFormState,
   formData: FormData
 ): Promise<CoverFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getCoverValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -165,7 +175,7 @@ export async function updateCoverAction(
 
   const financialYear = await getActiveFinancialYear();
 
-  await prisma.$transaction([
+  const [, , cover] = await prisma.$transaction([
     prisma.coverBenefit.deleteMany({
       where: {
         coverId: id,
@@ -214,12 +224,21 @@ export async function updateCoverAction(
     })
   ]);
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Scheme cover",
+    entityId: cover.id,
+    entityLabel: cover.title,
+    summary: `Updated scheme cover "${cover.title}".`
+  });
+
   revalidateCoverPaths(existing.slug);
   redirect("/dashboard/schemes");
 }
 
 export async function deleteCoverAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -230,13 +249,23 @@ export async function deleteCoverAction(formData: FormData) {
   const existing = await prisma.cover.findUnique({
     where: { id },
     select: {
-      slug: true
+      slug: true,
+      title: true
     }
   });
 
   if (existing) {
     await prisma.cover.delete({
       where: { id }
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Scheme cover",
+      entityId: id,
+      entityLabel: existing.title,
+      summary: `Deleted scheme cover "${existing.title}".`
     });
 
     revalidateCoverPaths(existing.slug);

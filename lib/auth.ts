@@ -123,6 +123,26 @@ export async function requireDashboardUser() {
   return user;
 }
 
+export async function requireAdminUser() {
+  const user = await requireDashboardUser();
+
+  if (user.role !== "ADMIN") {
+    redirect("/dashboard");
+  }
+
+  return user;
+}
+
+export async function requireAuditUser() {
+  const user = await requireDashboardUser();
+
+  if (user.role !== "ADMIN" && user.role !== "ACCOUNTING") {
+    redirect("/dashboard");
+  }
+
+  return user;
+}
+
 export async function destroyCurrentSession() {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;

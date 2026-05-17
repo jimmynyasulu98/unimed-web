@@ -8,6 +8,7 @@ datasource db {
 
 enum UserRole {
   ADMIN
+  ACCOUNTING
   EDITOR
   USER
 }
@@ -97,6 +98,7 @@ model User {
   updatedAt       DateTime   @updatedAt @map("updated_at")
   sessions        Session[]
   passwordResetTokens PasswordResetToken[]
+  auditLogs       AuditLog[] @relation("AuditLogActor")
 
   @@map("users")
 }
@@ -380,6 +382,27 @@ model ContactNotificationRecipient {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("contact_notification_recipients")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorId     String?  @map("actor_id")
+  actorName   String?  @map("actor_name")
+  actorEmail  String?  @map("actor_email")
+  action      String
+  entityType  String   @map("entity_type")
+  entityId    String?  @map("entity_id")
+  entityLabel String?  @map("entity_label")
+  summary     String
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  actor       User?    @relation("AuditLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_logs")
 }
 
 model PageView {

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireDashboardUser } from "@/lib/auth";
+import { logAuditEvent } from "@/lib/audit";
 import {
   cleanUrlLikeValue,
   isSafeUrlOrPath,
@@ -38,7 +39,7 @@ export async function createDownloadAction(
   _previousState: DownloadFormState,
   formData: FormData
 ): Promise<DownloadFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getDownloadValues(formData);
   const error = validateDownload(values, { validateHref: false });
@@ -72,7 +73,7 @@ export async function createDownloadAction(
 
   const slug = await buildUniqueSlug(values.title);
 
-  await prisma.download.create({
+  const download = await prisma.download.create({
     data: {
       title: values.title,
       slug,
@@ -92,6 +93,15 @@ export async function createDownloadAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "CREATE",
+    entityType: "Download",
+    entityId: download.id,
+    entityLabel: download.title,
+    summary: `Created download "${download.title}".`
+  });
+
   revalidateDownloadPaths(slug);
   redirect("/dashboard/downloads");
 }
@@ -100,7 +110,7 @@ export async function updateDownloadAction(
   _previousState: DownloadFormState,
   formData: FormData
 ): Promise<DownloadFormState> {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const values = getDownloadValues(formData);
   const id = String(formData.get("id") || "").trim();
@@ -165,7 +175,7 @@ export async function updateDownloadAction(
     };
   }
 
-  await prisma.download.update({
+  const download = await prisma.download.update({
     where: { id },
     data: {
       title: values.title,
@@ -185,12 +195,21 @@ export async function updateDownloadAction(
     }
   });
 
+  await logAuditEvent({
+    actor,
+    action: "UPDATE",
+    entityType: "Download",
+    entityId: download.id,
+    entityLabel: download.title,
+    summary: `Updated download "${download.title}".`
+  });
+
   revalidateDownloadPaths(existing.slug);
   redirect("/dashboard/downloads");
 }
 
 export async function deleteDownloadAction(formData: FormData) {
-  await requireDashboardUser();
+  const actor = await requireDashboardUser();
 
   const id = String(formData.get("id") || "").trim();
 
@@ -201,13 +220,23 @@ export async function deleteDownloadAction(formData: FormData) {
   const existing = await prisma.download.findUnique({
     where: { id },
     select: {
-      slug: true
+      slug: true,
+      title: true
     }
   });
 
   if (existing) {
     await prisma.download.delete({
       where: { id }
+    });
+
+    await logAuditEvent({
+      actor,
+      action: "DELETE",
+      entityType: "Download",
+      entityId: id,
+      entityLabel: existing.title,
+      summary: `Deleted download "${existing.title}".`
     });
 
     revalidateDownloadPaths(existing.slug);
