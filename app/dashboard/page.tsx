@@ -218,7 +218,7 @@ export default async function DashboardPage() {
             ))}
           </nav>
 
-          <div className="dashboard-help mt-auto rounded-md bg-brand-blue/45 p-4">
+          {/* <div className="dashboard-help mt-auto rounded-md bg-brand-blue/45 p-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-brand-gold text-brand-gold">
               <Headphones className="h-6 w-6" />
             </div>
@@ -229,7 +229,7 @@ export default async function DashboardPage() {
             <Button asChild className="dashboard-sidebar-copy mt-4 w-full" size="sm" variant="gold">
               <Link href="/contact">Contact Support</Link>
             </Button>
-          </div>
+          </div> */}
         </div>
       </aside>
 
