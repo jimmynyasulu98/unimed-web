@@ -13,6 +13,10 @@ import {
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
+import {
+  fallbackFooterDownloads,
+  type FooterDownloadLink
+} from "@/lib/footer-download-defaults";
 
 const quickLinks = [
   { label: "About", href: "/about" },
@@ -22,16 +26,12 @@ const quickLinks = [
   { label: "Vacancies", href: "/vacancies" },
   { label: "Contact", href: "/contact" }
 ];
-const downloads = [
-  { label: "Covers, Benefits & Exclusions", href: "/documents/covers-benefits-exclusions.pdf" },
-  { label: "Staff Registration Forms", href: "/documents/staff-registration-forms.pdf" },
-  { label: "Student Registration Forms", href: "/documents/student-registration-forms.pdf" },
-  { label: "Southern Region Service Providers", href: "/documents/southern-region-service-providers.pdf" },
-  { label: "Central Region Service Providers", href: "/documents/central-region-service-providers.pdf" },
-  { label: "Northern Region Service Providers", href: "/documents/northern-region-service-providers.pdf" },
-];
 
-export function Footer() {
+export function Footer({
+  downloads = fallbackFooterDownloads
+}: {
+  downloads?: FooterDownloadLink[];
+}) {
   return (
     <footer id="contact" className="bg-brand-navy text-white">
       <div className="border-b border-white/10 bg-brand-blue/40">

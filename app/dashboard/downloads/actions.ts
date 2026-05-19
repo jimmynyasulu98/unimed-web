@@ -316,6 +316,7 @@ async function buildUniqueSlug(title: string) {
 }
 
 function revalidateDownloadPaths(slug: string) {
+  revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/downloads");
   revalidatePath(`/download/${slug}`);

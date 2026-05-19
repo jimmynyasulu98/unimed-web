@@ -155,6 +155,17 @@ content exists, it uses the saved database content. If the database is unavailab
 or a home content row has not been created yet, the page renders the built-in
 defaults from `lib/home-content.ts`.
 
+## Footer Downloads
+
+Footer download links are loaded from published rows in the `downloads` table.
+The footer links point to `/download/[slug]`; that route reads the database
+record, records the click, and redirects to the stored `downloads.href` value.
+
+Dashboard uploads for downloads save files under `/uploads/documents/...` and
+store that public URL in `downloads.href`. If the database is unavailable or no
+published downloads exist, the footer falls back to the default download list in
+`lib/downloads-data.ts`.
+
 ## Next Image Hosts
 
 Next.js must know which remote image hosts are allowed. Configure this with:

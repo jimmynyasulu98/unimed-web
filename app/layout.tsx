@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { SiteShell } from "@/components/site-shell";
+import { getFooterDownloads } from "@/lib/footer-downloads";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -42,11 +43,13 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const footerDownloads = await getFooterDownloads();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -79,7 +82,7 @@ export default function RootLayout({
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-0 focus:left-0 bg-brand-blue text-white p-2 z-50">
           Skip to main content
         </a>
-        <SiteShell>{children}</SiteShell>
+        <SiteShell footerDownloads={footerDownloads}>{children}</SiteShell>
         <AnalyticsTracker />
       </body>
     </html>
