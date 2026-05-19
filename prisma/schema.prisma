@@ -253,6 +253,22 @@ model UniversityCover {
   @@map("university_covers")
 }
 
+model HomeContent {
+  id               String   @id @default(uuid())
+  key              String   @unique
+  directorTitle    String?  @map("director_title")
+  directorRemark   String?  @map("director_remark")
+  directorName     String?  @map("director_name")
+  directorRole     String?  @map("director_role")
+  directorImageUrl String?  @map("director_image_url")
+  departments      Json     @default("[]")
+  faqs             Json     @default("[]")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("home_contents")
+}
+
 model Announcement {
   id          String               @id @default(uuid())
   title       String

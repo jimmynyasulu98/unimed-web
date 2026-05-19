@@ -1,67 +1,29 @@
 import { UnimedHome } from "@/components/unimed-home";
+import {
+  defaultHomeAnnouncements,
+  defaultHomeContent,
+  defaultHomeSchemes,
+  defaultHomeUniversities,
+  normalizeHomeContent,
+  type HomeAnnouncement,
+  type HomeContentSettings,
+  type HomeScheme,
+  type HomeUniversity
+} from "@/lib/home-content";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl, siteConfig } from "@/lib/site-config";
 
 export const revalidate = 300;
 
-export default async function Home() {
-  const [covers, announcements, universities] = await Promise.all([
-    prisma.cover.findMany({
-      where: {
-        published: true
-      },
-      orderBy: {
-        sortOrder: "asc"
-      },
-      take: 4,
-      select: {
-        title: true,
-        slug: true,
-        description: true
-      }
-    }),
-    prisma.announcement.findMany({
-      where: {
-        published: true
-      },
-      orderBy: [
-        {
-          featured: "desc"
-        },
-        {
-          publishedAt: "desc"
-        }
-      ],
-      take: 3,
-      select: {
-        title: true,
-        slug: true,
-        excerpt: true,
-        publishedAt: true
-      }
-    }),
-    prisma.university.findMany({
-      where: {
-        active: true
-      },
-      orderBy: {
-        createdAt: "asc"
-      },
-      select: {
-        abbreviation: true,
-        name: true,
-        slug: true,
-        logoUrl: true
-      }
-    })
-  ]);
-  const universityOrder = ["UNIMA", "LUANAR", "MUBAS", "KUHeS"];
-  const orderedUniversities = [...universities].sort(
-    (first, second) =>
-      universityOrder.indexOf(first.abbreviation) -
-      universityOrder.indexOf(second.abbreviation)
-  );
+type HomePageData = {
+  announcements: HomeAnnouncement[];
+  content: HomeContentSettings;
+  schemes: HomeScheme[];
+  universities: HomeUniversity[];
+};
 
+export default async function Home() {
+  const data = await getHomePageData();
   const homeJsonLd = [
     {
       "@context": "https://schema.org",
@@ -74,11 +36,11 @@ export default async function Home() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": "UNIMED schemes and covers",
-      "itemListElement": covers.map((cover, index) => ({
+      "itemListElement": data.schemes.map((cover, index) => ({
         "@type": "ListItem",
         "position": index + 1,
         "name": cover.title,
-        "description": cover.description,
+        "description": cover.text,
         "url": absoluteUrl(`/schemes/${cover.slug}`)
       }))
     },
@@ -86,7 +48,7 @@ export default async function Home() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": "Latest UNIMED announcements",
-      "itemListElement": announcements.map((announcement, index) => ({
+      "itemListElement": data.announcements.map((announcement, index) => ({
         "@type": "ListItem",
         "position": index + 1,
         "name": announcement.title,
@@ -98,7 +60,7 @@ export default async function Home() {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": "UNIMED member universities",
-      "itemListElement": orderedUniversities.map((university, index) => ({
+      "itemListElement": data.universities.map((university, index) => ({
         "@type": "ListItem",
         "position": index + 1,
         "name": university.name,
@@ -114,24 +76,124 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }}
       />
       <UnimedHome
-        announcements={announcements.map((announcement) => ({
-          title: announcement.title,
-          slug: announcement.slug,
-          excerpt: announcement.excerpt,
-          date: announcement.publishedAt.toISOString()
-        }))}
-        schemes={covers.map((cover) => ({
-          title: cover.title,
-          slug: cover.slug,
-          text: cover.description
-        }))}
-        universities={orderedUniversities.map((university) => ({
-          abbr: university.abbreviation,
-          name: university.name,
-          slug: university.slug,
-          logo: university.logoUrl
-        }))}
+        announcements={data.announcements}
+        content={data.content}
+        schemes={data.schemes}
+        universities={data.universities}
       />
     </>
+  );
+}
+
+async function getHomePageData(): Promise<HomePageData> {
+  try {
+    const [covers, announcements, universities, homeContent] =
+      await Promise.all([
+        prisma.cover.findMany({
+          where: {
+            published: true
+          },
+          orderBy: {
+            sortOrder: "asc"
+          },
+          take: 4,
+          select: {
+            title: true,
+            slug: true,
+            description: true
+          }
+        }),
+        prisma.announcement.findMany({
+          where: {
+            published: true
+          },
+          orderBy: [
+            {
+              featured: "desc"
+            },
+            {
+              publishedAt: "desc"
+            }
+          ],
+          take: 3,
+          select: {
+            title: true,
+            slug: true,
+            excerpt: true,
+            publishedAt: true
+          }
+        }),
+        prisma.university.findMany({
+          where: {
+            active: true
+          },
+          orderBy: {
+            createdAt: "asc"
+          },
+          select: {
+            abbreviation: true,
+            name: true,
+            slug: true,
+            logoUrl: true
+          }
+        }),
+        prisma.homeContent.findUnique({
+          where: {
+            key: "home"
+          }
+        })
+      ]);
+
+    return {
+      announcements: announcements.length
+        ? announcements.map((announcement) => ({
+            title: announcement.title,
+            slug: announcement.slug,
+            excerpt: announcement.excerpt,
+            date: announcement.publishedAt.toISOString()
+          }))
+        : defaultHomeAnnouncements,
+      content: normalizeHomeContent(homeContent),
+      schemes: covers.length
+        ? covers.map((cover) => ({
+            title: cover.title,
+            slug: cover.slug,
+            text: cover.description
+          }))
+        : defaultHomeSchemes,
+      universities: orderUniversities(
+        universities.length
+          ? universities.map((university) => ({
+              abbr: university.abbreviation,
+              name: university.name,
+              slug: university.slug,
+              logo: university.logoUrl
+            }))
+          : defaultHomeUniversities
+      )
+    };
+  } catch {
+    return {
+      announcements: defaultHomeAnnouncements,
+      content: defaultHomeContent,
+      schemes: defaultHomeSchemes,
+      universities: defaultHomeUniversities
+    };
+  }
+}
+
+function orderUniversities(universities: HomeUniversity[]) {
+  const universityOrder = ["UNIMA", "LUANAR", "MUBAS", "KUHeS"];
+
+  return [...universities].sort(
+    (first, second) => {
+      const firstIndex = universityOrder.indexOf(first.abbr);
+      const secondIndex = universityOrder.indexOf(second.abbr);
+
+      return (
+        (firstIndex === -1 ? universityOrder.length : firstIndex) -
+        (secondIndex === -1 ? universityOrder.length : secondIndex)
+      );
+    }
   );
 }

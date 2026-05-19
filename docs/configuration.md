@@ -131,6 +131,30 @@ With external storage, store full URLs or store relative keys and resolve them
 through `resolveStorageUrl(value, "image")` or
 `resolveStorageUrl(value, "document")`.
 
+## Home Page Content
+
+Dashboard users can edit home page content at:
+
+```txt
+/dashboard/home-content
+```
+
+This screen manages:
+
+- Member university icons, stored on `universities.logo_url`
+- Director title, remark, name, role and image, stored in `home_contents`
+- Department titles, icon choices, emails, descriptions and photos, stored as JSON in `home_contents.departments`
+- Home page FAQs, stored as JSON in `home_contents.faqs`
+
+Image uploads use the same local upload system described above. When a dashboard
+user uploads a university logo, director image or department photo, the app saves
+the file under `/uploads/images/...` and stores that public URL in PostgreSQL.
+
+The public home page is DB-first but resilient: if the database is reachable and
+content exists, it uses the saved database content. If the database is unavailable
+or a home content row has not been created yet, the page renders the built-in
+defaults from `lib/home-content.ts`.
+
 ## Next Image Hosts
 
 Next.js must know which remote image hosts are allowed. Configure this with:

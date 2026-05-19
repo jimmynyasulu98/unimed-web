@@ -68,7 +68,7 @@ type DashboardData = {
 
 const sidebarItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, active: true },
-  { label: "Home Content", href: "/", icon: Home },
+  { label: "Home Content", href: "/dashboard/home-content", icon: Home },
   { label: "Schemes / Covers", href: "/dashboard/schemes", icon: ShieldCheck },
   { label: "Financial Years", href: "/dashboard/financial-years", icon: CalendarDays },
   { label: "Service Providers", href: "/dashboard/service-providers", icon: Stethoscope },

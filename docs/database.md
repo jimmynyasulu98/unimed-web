@@ -45,3 +45,15 @@ npx prisma generate && npx prisma migrate deploy && npx prisma db seed && npm ru
 ```
 
 `prisma migrate deploy` only applies files committed under `prisma/migrations`.
+
+## Home Content Tables
+
+Home page CMS settings use two database areas:
+
+- `universities.logo_url` stores the logo/icon shown in the home page member
+  universities section.
+- `home_contents` stores the editable director section, department cards and
+  home page FAQs. The application uses the row where `key = 'home'`.
+
+If the database connection is unavailable, the public home page falls back to
+the defaults in `lib/home-content.ts` so visitors still see usable content.
