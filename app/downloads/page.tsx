@@ -194,31 +194,6 @@ export default async function DownloadsPage() {
 
       <DownloadsDirectory items={downloadItems} />
 
-      <section className="container pb-10">
-        <div className="grid gap-6 rounded-md bg-secondary p-7 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="flex gap-5">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white sm:flex">
-              <ListChecks className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-brand-navy">
-                Need help finding a document?
-              </p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-brand-ink">
-                Our team can help you find the right form, guide or provider
-                information.
-              </p>
-            </div>
-          </div>
-          <Button asChild variant="gold">
-            <Link href="/contact">
-              Contact Us
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
-
       <section className="container pb-12">
         <h2 className="section-title">Frequently Asked Questions</h2>
         <Card className="mt-6 shadow-none">

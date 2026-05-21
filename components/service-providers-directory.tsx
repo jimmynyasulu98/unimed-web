@@ -24,7 +24,6 @@ const serviceTypes: ProviderService[] = [
   "Optical",
   "Dental",
   "Pharmacy",
-  "Diagnostics"
 ];
 const covers: ProviderCover[] = ["100%", "85%", "Limit"];
 

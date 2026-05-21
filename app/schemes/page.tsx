@@ -333,31 +333,6 @@ export default async function SchemesPage() {
           </CardContent>
         </Card>
       </section>
-
-      <section className="container pb-12">
-        <div className="grid gap-6 rounded-md bg-brand-navy p-8 text-white shadow-soft md:grid-cols-[1fr_auto] md:items-center">
-          <div className="flex gap-5">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/40 sm:flex">
-              <Headphones className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-2xl font-black">
-                Need help choosing a cover?
-              </p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">
-                Contact our team for guidance on the scheme that best fits your
-                membership needs.
-              </p>
-            </div>
-          </div>
-          <Button asChild variant="gold">
-            <Link href="/contact">
-              Contact Us
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
     </>
   );
 }

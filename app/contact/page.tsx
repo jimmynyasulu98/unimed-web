@@ -412,28 +412,6 @@ export default function ContactPage() {
           </CardContent>
         </Card>
       </section>
-
-      <section className="container pb-12">
-        <div className="grid gap-6 rounded-md bg-brand-blue p-7 text-white md:grid-cols-[1fr_auto] md:items-center">
-          <div className="flex gap-5">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/40 sm:flex">
-              <Phone className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-2xl font-black">Need quick assistance?</p>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85">
-                Call us directly or get support from our team.
-              </p>
-            </div>
-          </div>
-          <Button asChild variant="gold">
-            <a href="tel:+26511624666">
-              <Phone className="h-4 w-4" />
-              Call Us Now
-            </a>
-          </Button>
-        </div>
-      </section>
     </>
   );
 }

@@ -23,9 +23,7 @@ const categories: Array<DownloadCategory | "All Documents"> = [
   "Claims",
   "Provider Lists",
   "Member Guides",
-  "Reports",
-  "Policies",
-  "Newsletters"
+ 
 ];
 
 export function DownloadsDirectory({

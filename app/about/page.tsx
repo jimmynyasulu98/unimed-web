@@ -262,24 +262,6 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
-
-      <section className="container pb-12">
-        <div className="grid gap-6 rounded-md bg-brand-navy p-8 text-white shadow-soft md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="text-2xl font-black">Need more information?</p>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/80">
-              We&apos;re here to help. Reach out to us for questions about our
-              schemes, benefits or membership.
-            </p>
-          </div>
-          <Button asChild variant="gold">
-            <Link href="/#contact">
-              Contact Us
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
     </>
   );
 }

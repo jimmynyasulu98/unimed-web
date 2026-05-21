@@ -361,27 +361,7 @@ export default async function ServiceProvidersPage() {
         </Card>
       </section>
 
-      <section className="bg-brand-blue py-6 text-white">
-        <div className="container grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="flex gap-5">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full border border-white/40 sm:flex">
-              <Headphones className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-xl font-black">Need help finding a provider?</p>
-              <p className="mt-1 text-sm text-white/85">
-                Our team is here to assist you.
-              </p>
-            </div>
-          </div>
-          <Button asChild variant="gold">
-            <Link href="/contact">
-              Contact Us
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
-      </section>
+
     </>
   );
 }

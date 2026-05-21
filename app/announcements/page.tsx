@@ -191,51 +191,6 @@ export default async function AnnouncementsPage() {
 
       <AnnouncementsDirectory items={announcementItems} />
 
-      <section className="container pb-10">
-        <div className="grid gap-6 rounded-md bg-secondary p-7 md:grid-cols-2">
-          <div className="flex gap-5">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white sm:flex">
-              <Headphones className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-brand-navy">
-                Need help with an announcement?
-              </p>
-              <p className="mt-2 text-sm leading-6 text-brand-ink">
-                Our support team is here to help you understand any notice or
-                update that may affect you.
-              </p>
-              <Button asChild className="mt-4" variant="gold">
-                <Link href="/contact">
-                  Contact Us
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-          <div className="flex gap-5 border-t border-border pt-6 md:border-l md:border-t-0 md:pl-6 md:pt-0">
-            <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white sm:flex">
-              <Download className="h-8 w-8" />
-            </div>
-            <div>
-              <p className="text-xl font-black text-brand-navy">
-                Looking for related downloads?
-              </p>
-              <p className="mt-2 text-sm leading-6 text-brand-ink">
-                Visit our Downloads section for forms, provider lists and other
-                helpful resources.
-              </p>
-              <Button asChild className="mt-4" variant="gold">
-                <Link href="/downloads">
-                  Go to Downloads
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section className="container pb-12">
         <h2 className="section-title">Frequently Asked Questions</h2>
         <Card className="mt-6 shadow-none">
