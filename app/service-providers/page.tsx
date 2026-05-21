@@ -242,7 +242,7 @@ export default async function ServiceProvidersPage() {
       </section>
 
       <section className="container py-10">
-        <p className="mx-auto max-w-4xl text-center text-base leading-7 text-brand-ink">
+        <p className="mx-auto max-w-4xl text-center text-sm leading-7 text-brand-ink">
           Find trusted and approved healthcare providers across Malawi. Browse
           hospitals, clinics, optical and dental providers in the Southern,
           Central and Northern regions. Cover levels may vary by provider and
