@@ -111,6 +111,23 @@ export function HeroCarousel() {
 
   return (
     <section className="relative h-[520px] overflow-hidden md:h-[560px] lg:h-[460px]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0"
+      >
+        {slides.map((item) => (
+          <Image
+            alt=""
+            className="object-cover"
+            fill
+            key={item.image}
+            loading="eager"
+            sizes="100vw"
+            src={item.image}
+            style={{ objectPosition: item.objectPosition }}
+          />
+        ))}
+      </div>
       <AnimatePresence mode="wait">
         <motion.div
           animate={animation.animate}
