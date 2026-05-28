@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import {
   ArrowRight,
   Building2,
-  Headphones,
   Home,
-  Hospital,
   MapPinned,
-  ShieldCheck,
-  Stethoscope
+  ShieldCheck
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ServiceProviderServiceCards } from "@/components/service-provider-service-cards";
 import { ServiceProvidersDirectory } from "@/components/service-providers-directory";
 import {
   Accordion,
@@ -18,9 +16,13 @@ import {
   AccordionItem,
   AccordionTrigger
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { prisma } from "@/lib/prisma";
+import {
+  getFallbackProviderListDownloadLinks,
+  providerListDownloadConfigs,
+  type ProviderListDownloadLinks
+} from "@/lib/service-provider-downloads";
 import {
   serviceProviders as fallbackServiceProviders,
   type ProviderCover,
@@ -92,24 +94,6 @@ const highlights = [
   }
 ];
 
-const services = [
-  {
-    icon: Hospital,
-    title: "Hospital Services",
-    text: "Access general and specialised care including OPD, inpatient, surgery, maternity and related services."
-  },
-  {
-    icon: Stethoscope,
-    title: "Optical Providers",
-    text: "Find accredited optical providers for eye care, consultations and eyewear subject to cover limits."
-  },
-  {
-    icon: ShieldCheck,
-    title: "Dental Care",
-    text: "Access dental consultations, treatments and procedures at approved dental providers."
-  }
-];
-
 const steps = [
   {
     title: "Search",
@@ -149,7 +133,10 @@ const faqs = [
 ];
 
 export default async function ServiceProvidersPage() {
-  const serviceProviders = await getServiceProviders();
+  const [serviceProviders, providerListDownloadLinks] = await Promise.all([
+    getServiceProviders(),
+    getProviderListDownloadLinks()
+  ]);
   const regionCount = new Set(serviceProviders.map((provider) => provider.region))
     .size;
   const districtCount = new Set(
@@ -279,35 +266,13 @@ export default async function ServiceProvidersPage() {
         </div>
       </section>
 
-      <ServiceProvidersDirectory providers={serviceProviders} />
+      <ServiceProvidersDirectory
+        downloadLinks={providerListDownloadLinks}
+        providers={serviceProviders}
+      />
 
       <section className="container pb-10">
-        <div className="grid gap-5 md:grid-cols-3">
-          {services.map(({ icon: Icon, title, text }) => (
-            <Card className="shadow-none" key={title}>
-              <CardContent className="flex gap-5">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-blue text-white">
-                  <Icon className="h-8 w-8" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-black text-brand-blue">
-                    {title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-6 text-brand-ink">
-                    {text}
-                  </p>
-                  <Link
-                    className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-blue hover:text-brand-gold"
-                    href="#provider-directory"
-                  >
-                    Learn more
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <ServiceProviderServiceCards />
       </section>
 
       <section className="container pb-10">
@@ -364,6 +329,48 @@ export default async function ServiceProvidersPage() {
 
     </>
   );
+}
+
+async function getProviderListDownloadLinks(): Promise<ProviderListDownloadLinks> {
+  const fallbackLinks = getFallbackProviderListDownloadLinks();
+
+  try {
+    const downloads = await prisma.download.findMany({
+      where: {
+        category: "PROVIDER_LISTS",
+        published: true,
+        slug: {
+          in: providerListDownloadConfigs.map((config) => config.slug)
+        }
+      },
+      select: {
+        href: true,
+        slug: true
+      }
+    });
+
+    const links = { ...fallbackLinks };
+
+    for (const download of downloads) {
+      const config = providerListDownloadConfigs.find(
+        (item) => item.slug === download.slug
+      );
+
+      if (config) {
+        links[config.region] = isPlaceholderDownloadHref(download.href)
+          ? config.fallbackHref
+          : download.href;
+      }
+    }
+
+    return links;
+  } catch {
+    return fallbackLinks;
+  }
+}
+
+function isPlaceholderDownloadHref(href: string) {
+  return href.startsWith("/downloads#");
 }
 
 async function getServiceProviders(): Promise<ServiceProvider[]> {

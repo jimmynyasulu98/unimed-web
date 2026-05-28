@@ -1,17 +1,28 @@
 "use client";
 
 import { Check, Download, Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
-  serviceProviderPdfLinks,
+  parseProviderCover,
+  parseProviderRegion,
+  parseProviderService,
+  providerCoverToParam,
+  providerRegionToParam,
+  providerServiceToParam
+} from "@/lib/service-provider-filters";
+import {
   serviceProviders,
   type ProviderCover,
   type ProviderRegion,
   type ProviderService,
   type ServiceProvider
 } from "@/lib/service-providers-data";
-import { absoluteUrl } from "@/lib/site-config";
+import {
+  getFallbackProviderListDownloadLinks,
+  type ProviderListDownloadLinks
+} from "@/lib/service-provider-downloads";
 
 const regions: ProviderRegion[] = [
   "Southern Region",
@@ -28,44 +39,78 @@ const serviceTypes: ProviderService[] = [
 const covers: ProviderCover[] = ["100%", "85%", "Limit"];
 
 export function ServiceProvidersDirectory({
+  downloadLinks = getFallbackProviderListDownloadLinks(),
   providers = serviceProviders
 }: {
+  downloadLinks?: ProviderListDownloadLinks;
   providers?: ServiceProvider[];
 }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchParamString = searchParams?.toString() || "";
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState<ProviderRegion>("Southern Region");
-  const [serviceType, setServiceType] = useState<ProviderService | "All">("All");
-  const [cover, setCover] = useState<ProviderCover | "All">("All");
+  const region = parseProviderRegion(searchParams?.get("region") || null);
+  const serviceType = parseProviderService(searchParams?.get("service") || null);
+  const cover = parseProviderCover(searchParams?.get("cover") || null);
 
-  const filteredProviders = useMemo(() => {
-    const searchTerm = query.trim().toLowerCase();
+  function updateFilterUrl({
+    nextCover = cover,
+    nextRegion = region,
+    nextServiceType = serviceType
+  }: {
+    nextCover?: ProviderCover | "All";
+    nextRegion?: ProviderRegion;
+    nextServiceType?: ProviderService | "All";
+  }) {
+    const params = new URLSearchParams(searchParamString);
+    params.set("region", providerRegionToParam(nextRegion));
 
-    return providers.filter((provider) => {
-      const matchesRegion = provider.region === region;
-      const matchesService =
-        serviceType === "All" || provider.serviceTypes.includes(serviceType);
-      const matchesCover = cover === "All" || provider.cover === cover;
-      const searchable = [
-        provider.name,
-        provider.district,
-        provider.cover,
-        provider.services,
-        provider.specializedServices || "",
-        provider.ownership,
-        provider.region,
-        ...provider.serviceTypes
-      ]
-        .join(" ")
-        .toLowerCase();
+    if (nextServiceType === "All") {
+      params.delete("service");
+    } else {
+      params.set("service", providerServiceToParam(nextServiceType));
+    }
 
-      return (
-        matchesRegion &&
-        matchesService &&
-        matchesCover &&
-        (!searchTerm || searchable.includes(searchTerm))
-      );
-    });
-  }, [cover, providers, query, region, serviceType]);
+    if (nextCover === "All") {
+      params.delete("cover");
+    } else {
+      params.set("cover", providerCoverToParam(nextCover));
+    }
+
+    const queryString = params.toString();
+    router.replace(
+      `${pathname}${queryString ? `?${queryString}` : ""}#provider-directory`,
+      { scroll: false }
+    );
+  }
+
+  const searchTerm = query.trim().toLowerCase();
+  const filteredProviders = providers.filter((provider) => {
+    const matchesRegion = provider.region === region;
+    const matchesService =
+      serviceType === "All" || provider.serviceTypes.includes(serviceType);
+    const matchesCover = cover === "All" || provider.cover === cover;
+    const searchable = [
+      provider.name,
+      provider.district,
+      provider.cover,
+      provider.services,
+      provider.specializedServices || "",
+      provider.ownership,
+      provider.region,
+      ...provider.serviceTypes
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    return (
+      matchesRegion &&
+      matchesService &&
+      matchesCover &&
+      (!searchTerm || searchable.includes(searchTerm))
+    );
+  });
 
   const regionProviderCount = providers.filter(
     (provider) => provider.region === region
@@ -87,9 +132,9 @@ export function ServiceProvidersDirectory({
             />
           </label>
           <Button asChild className="h-12" variant="gold">
-            <a href={absoluteUrl(serviceProviderPdfLinks[region])}>
+            <a href={downloadLinks[region]}>
               <Download className="h-4 w-4" />
-              Download PDF
+              Download Document
             </a>
           </Button>
         </div>
@@ -99,7 +144,7 @@ export function ServiceProvidersDirectory({
             <FilterButton
               active={region === item}
               key={item}
-              onClick={() => setRegion(item)}
+              onClick={() => updateFilterUrl({ nextRegion: item })}
             >
               {item}
             </FilterButton>
@@ -108,7 +153,10 @@ export function ServiceProvidersDirectory({
             <FilterButton
               active={serviceType === item}
               key={item}
-              onClick={() => setServiceType(serviceType === item ? "All" : item)}
+              onClick={() => {
+                const nextServiceType = serviceType === item ? "All" : item;
+                updateFilterUrl({ nextServiceType });
+              }}
             >
               {formatServiceFilter(item)}
             </FilterButton>
@@ -117,7 +165,10 @@ export function ServiceProvidersDirectory({
             <FilterButton
               active={cover === item}
               key={item}
-              onClick={() => setCover(cover === item ? "All" : item)}
+              onClick={() => {
+                const nextCover = cover === item ? "All" : item;
+                updateFilterUrl({ nextCover });
+              }}
             >
               {item === "Limit" ? "Limit Cover" : `${item} Cover`}
             </FilterButton>

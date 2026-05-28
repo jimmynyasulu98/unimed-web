@@ -319,6 +319,7 @@ function revalidateDownloadPaths(slug: string) {
   revalidatePath("/", "layout");
   revalidatePath("/");
   revalidatePath("/downloads");
+  revalidatePath("/service-providers");
   revalidatePath(`/download/${slug}`);
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/downloads");

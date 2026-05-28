@@ -66,7 +66,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Northern Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/documents/northern-region-service-providers.pdf"
+    href: "/documents/Northern%20Region%20Service%20Providers.pdf"
   },
   {
     title: "Central Region Service Providers",
@@ -74,7 +74,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Central Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/documents/central-region-service-providers.pdf"
+    href: "/documents/Central%20Region%20Service%20Providers.pdf"
   },
   {
     title: "Southern Region Service Providers",
@@ -82,7 +82,7 @@ export const downloadItems: DownloadItem[] = [
       "List of accredited healthcare providers in the Southern Region.",
     category: "Provider Lists",
     fileType: "PDF",
-    href: "/documents/southern-region-service-providers.pdf"
+    href: "/documents/Southern%20Region%20Service%20Providers.pdf"
   }
 ];
 

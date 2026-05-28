@@ -141,9 +141,25 @@ const downloads = [
   description,
   category,
   fileType: "PDF",
-  href: `/downloads#${slug}`,
+  href: getDefaultDownloadHref(slug),
   sortOrder: index + 1
 }));
+
+function getDefaultDownloadHref(slug) {
+  const hrefs = {
+    "covers-benefits-and-exclusions": "/documents/Covers-Benefits-Exclusions.pdf",
+    "staff-registration-form": "/documents/Staff%20Registration%20Form.pdf",
+    "student-registration-form": "/documents/Student%20Registration%20Form.pdf",
+    "dependent-amendment-form": "/documents/Dependent%20Amendment%20Form.pdf",
+    "staff-card-replacement-form": "/documents/Card%20Replacement%20Form.pdf",
+    "student-card-replacement-form": "/documents/Card%20Replacement%20Form.pdf",
+    "northern-region-service-providers": "/documents/Northern%20Region%20Service%20Providers.pdf",
+    "central-region-service-providers": "/documents/Central%20Region%20Service%20Providers.pdf",
+    "southern-region-service-providers": "/documents/Southern%20Region%20Service%20Providers.pdf"
+  };
+
+  return hrefs[slug] || `/downloads#${slug}`;
+}
 
 const southernServiceProviders = [
   ["AC Opticals", "Blantyre", "LIMIT", "Optics", "-", ["OPTICAL"], "Private", true, true, true],
@@ -425,7 +441,14 @@ async function main() {
   for (const download of downloads) {
     await prisma.download.upsert({
       where: { slug: download.slug },
-      update: download,
+      update: {
+        title: download.title,
+        slug: download.slug,
+        description: download.description,
+        category: download.category,
+        fileType: download.fileType,
+        sortOrder: download.sortOrder
+      },
       create: download
     });
   }

@@ -26,9 +26,9 @@ export type ServiceProvider = {
 };
 
 export const serviceProviderPdfLinks: Record<ProviderRegion, string> = {
-  "Southern Region": "/downloads/Southern-Region-Service-Providers-2024-2025.pdf",
-  "Central Region": "/downloads/Central-Region-Service-Providers-2024-2025.pdf",
-  "Northern Region": "/downloads/Northern-Region-Service-Providers-2024-2025.pdf"
+  "Southern Region": "/documents/Southern%20Region%20Service%20Providers.pdf",
+  "Central Region": "/documents/Central%20Region%20Service%20Providers.pdf",
+  "Northern Region": "/documents/Northern%20Region%20Service%20Providers.pdf"
 };
 
 export const serviceProviders: ServiceProvider[] = [
