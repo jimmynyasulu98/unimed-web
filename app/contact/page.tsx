@@ -299,7 +299,7 @@ export default function ContactPage() {
                     className="object-cover"
                     fill
                     sizes="(min-width: 1024px) 420px, 100vw"
-                    src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80"
+                    src="/office-desk.jpg"
                   />
                 </div>
                 <div className="mt-5 grid gap-4 text-sm leading-6 text-brand-ink">

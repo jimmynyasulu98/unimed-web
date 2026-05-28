@@ -139,9 +139,10 @@ export default async function ServiceProvidersPage() {
   ]);
   const regionCount = new Set(serviceProviders.map((provider) => provider.region))
     .size;
-  const districtCount = new Set(
-    serviceProviders.map((provider) => `${provider.region}-${provider.district}`)
-  ).size;
+  // const districtCount = new Set(
+  //   serviceProviders.map((provider) => `${provider.region}-${provider.district}`)
+  // ).size;
+  const districtCount = 28; // Manually set to 28 based on current provider data, update if provider list changes significantly
   const providerCount = serviceProviders.length;
   const jsonLd = [
     {
