@@ -86,31 +86,37 @@ export function ServiceProvidersDirectory({
   }
 
   const searchTerm = query.trim().toLowerCase();
-  const filteredProviders = providers.filter((provider) => {
-    const matchesRegion = provider.region === region;
-    const matchesService =
-      serviceType === "All" || provider.serviceTypes.includes(serviceType);
-    const matchesCover = cover === "All" || provider.cover === cover;
-    const searchable = [
-      provider.name,
-      provider.district,
-      provider.cover,
-      provider.services,
-      provider.specializedServices || "",
-      provider.ownership,
-      provider.region,
-      ...provider.serviceTypes
-    ]
-      .join(" ")
-      .toLowerCase();
+  const filteredProviders = providers
+    .filter((provider) => {
+      const matchesRegion = provider.region === region;
+      const matchesService =
+        serviceType === "All" || provider.serviceTypes.includes(serviceType);
+      const matchesCover = cover === "All" || provider.cover === cover;
+      const searchable = [
+        provider.name,
+        provider.district,
+        provider.cover,
+        provider.services,
+        provider.specializedServices || "",
+        provider.ownership,
+        provider.region,
+        ...provider.serviceTypes
+      ]
+        .join(" ")
+        .toLowerCase();
 
-    return (
-      matchesRegion &&
-      matchesService &&
-      matchesCover &&
-      (!searchTerm || searchable.includes(searchTerm))
+      return (
+        matchesRegion &&
+        matchesService &&
+        matchesCover &&
+        (!searchTerm || searchable.includes(searchTerm))
+      );
+    })
+    .sort((firstProvider, secondProvider) =>
+      firstProvider.name.localeCompare(secondProvider.name, undefined, {
+        sensitivity: "base"
+      })
     );
-  });
 
   const regionProviderCount = providers.filter(
     (provider) => provider.region === region
