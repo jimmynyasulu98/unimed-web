@@ -295,10 +295,10 @@ export default async function CoverDetailsPage({ params }: PageProps) {
           <h1 className="max-w-4xl text-4xl font-black md:text-5xl">
             {cover.title}
           </h1>
-          <p className="mt-4 max-w-3xl text-base font-medium leading-7 text-white/90 md:text-lg">
-            Detailed benefits, eligibility and cover information for members.
+          <p className="mt-4 max-w-3xl text-sm font-medium leading-7 text-white/90 md:text-lg">
+           
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm font-bold">
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-md font-bold">
             <HomeIcon className="h-4 w-4" />
             <Link href="/" className="text-white hover:text-brand-gold">
               Home
@@ -313,7 +313,7 @@ export default async function CoverDetailsPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section className="container relative z-20 -mt-7">
+      <section className="container relative z-20 -mt-5">
         <Card className="shadow-soft">
           <CardContent className="grid gap-0 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {summaryCards.map(({ icon: Icon, label, value, text }) => (
@@ -328,10 +328,10 @@ export default async function CoverDetailsPage({ params }: PageProps) {
                   <p className="text-sm font-black text-brand-navy">
                     {label}
                   </p>
-                  <p className="mt-1 text-lg font-black leading-6 text-brand-ink">
+                  <p className="mt-1 text-md font-black leading-6 text-brand-ink">
                     {value}
                   </p>
-                  <p className="mt-2 text-xs leading-5 text-brand-ink">
+                  <p className="mt-2 text-sm leading-5 text-brand-ink">
                     {text}
                   </p>
                 </div>
@@ -341,30 +341,7 @@ export default async function CoverDetailsPage({ params }: PageProps) {
         </Card>
       </section>
 
-      <section className="container py-8">
-        <div className="grid gap-5 md:grid-cols-2">
-          <InfoPanel
-            icon={UsersRound}
-            items={
-              cover.eligibilityDetails.length
-                ? cover.eligibilityDetails
-                : [cover.description]
-            }
-            title="Eligibility"
-          />
-          <InfoPanel
-            icon={CalendarClock}
-            items={
-              cover.waitingPeriodDetails.length
-                ? cover.waitingPeriodDetails
-                : ["Waiting periods vary by benefit and membership category."]
-            }
-            title="Waiting Period"
-          />
-        </div>
-      </section>
-
-      <section className="container pb-8">
+      <section className="container pt-8 pb-12">
         <div className="mb-5 flex items-center gap-3">
           <ShieldCheck className="h-7 w-7 text-brand-blue" />
           <h2 className="text-2xl font-black text-brand-blue">
@@ -378,12 +355,12 @@ export default async function CoverDetailsPage({ params }: PageProps) {
               <thead className="bg-brand-blue text-white">
                 <tr>
                   <th
-                    className="w-[280px] px-5 py-4 text-sm font-black"
+                    className="w-[280px] px-5 py-3 text-sm font-black"
                     scope="col"
                   >
                     Benefit Category
                   </th>
-                  <th className="px-5 py-4 text-sm font-black" scope="col">
+                  <th className="px-5 py-3 text-sm font-black" scope="col">
                     Benefit Details
                   </th>
                 </tr>
@@ -400,15 +377,15 @@ export default async function CoverDetailsPage({ params }: PageProps) {
                         className="align-top font-semibold text-brand-ink"
                         scope="row"
                       >
-                        <div className="flex items-start gap-3 px-5 py-4">
+                        <div className="flex items-start gap-3 px-4 py-2">
                           <Icon className="mt-1 h-6 w-6 shrink-0 text-brand-blue" />
                           <span className="text-sm leading-5">
                             {benefit.category}
                           </span>
                         </div>
                       </th>
-                      <td className="px-5 py-4 align-top">
-                        <ul className="grid gap-x-8 gap-y-1 text-sm leading-6 text-brand-ink md:grid-cols-2">
+                      <td className="px-3 py-2 align-top">
+                        <ul className="grid gap-x-8 gap-y-1 text-xs leading-6 text-brand-ink md:grid-cols-2">
                           {benefit.details.map((detail) => (
                             <li className="flex gap-2" key={detail}>
                               <span aria-hidden="true">-</span>
