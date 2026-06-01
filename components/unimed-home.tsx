@@ -116,7 +116,7 @@ export function UnimedHome({
 
             return (
               <Card
-                className="h-full shadow-none transition hover:-translate-y-1 hover:shadow-soft"
+                className="h-full border-t-4 border-t-brand-gold shadow-none transition hover:-translate-y-1 hover:shadow-soft"
                 key={scheme.title}
               >
                 <CardContent className="flex h-full flex-col items-center text-center">
