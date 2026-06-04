@@ -132,7 +132,13 @@ export function getUploadRoot() {
 }
 
 export function getUploadBaseUrl() {
-  return process.env.LOCAL_STORAGE_PUBLIC_BASE_URL || "/uploads";
+  const baseUrl = process.env.LOCAL_STORAGE_PUBLIC_BASE_URL || "/uploads";
+
+  if (isLocalhostUploadBaseUrl(baseUrl)) {
+    return new URL(baseUrl).pathname || "/uploads";
+  }
+
+  return baseUrl;
 }
 
 export function getUploadCategories() {
@@ -691,6 +697,22 @@ function slugify(value: string) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 70);
+}
+
+function isLocalhostUploadBaseUrl(value: string) {
+  try {
+    const url = new URL(value);
+
+    return (
+      (url.hostname === "localhost" ||
+        url.hostname === "127.0.0.1" ||
+        url.hostname === "::1" ||
+        url.hostname === "[::1]") &&
+      url.pathname.startsWith("/uploads")
+    );
+  } catch {
+    return false;
+  }
 }
 
 function crc32(buffer: Buffer) {

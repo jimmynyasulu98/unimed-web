@@ -33,12 +33,18 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
   const visitorHash = hashAnalyticsToken(identity.visitorToken);
   const sessionHash = hashAnalyticsToken(identity.sessionToken);
 
+  const redirectUrl = getDownloadRedirectUrl(item.href, request.url);
+  const redirectHref = `${redirectUrl.pathname}${redirectUrl.search}${redirectUrl.hash}`;
+
   await prisma.downloadClick
     .create({
       data: {
         title: item.title,
         slug,
-        href: item.href,
+        href:
+          redirectUrl.origin === request.nextUrl.origin
+            ? redirectHref
+            : redirectUrl.href,
         countryCode: getCountryCode(request),
         visitorHash,
         sessionHash,
@@ -48,7 +54,7 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
     })
     .catch(() => null);
 
-  const response = NextResponse.redirect(new URL(item.href, request.url));
+  const response = NextResponse.redirect(redirectUrl);
 
   if (identity.isNewVisitor) {
     response.cookies.set(
@@ -91,4 +97,34 @@ function slugify(value: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+function getDownloadRedirectUrl(href: string, requestUrl: string) {
+  const fallbackUrl = new URL("/downloads", requestUrl);
+  const value = href.trim();
+
+  if (!value) {
+    return fallbackUrl;
+  }
+
+  try {
+    const url = new URL(value, requestUrl);
+
+    if (isLocalhostUrl(url) && url.pathname.startsWith("/uploads/")) {
+      return new URL(`${url.pathname}${url.search}${url.hash}`, requestUrl);
+    }
+
+    return url;
+  } catch {
+    return fallbackUrl;
+  }
+}
+
+function isLocalhostUrl(url: URL) {
+  return (
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "::1" ||
+    url.hostname === "[::1]"
+  );
 }
