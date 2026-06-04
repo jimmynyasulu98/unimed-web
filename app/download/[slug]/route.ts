@@ -12,6 +12,7 @@ import {
 } from "@/lib/analytics";
 import { downloadItems } from "@/lib/downloads-data";
 import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/lib/site-config";
 
 type RouteContext = {
   params: Promise<{
@@ -111,7 +112,10 @@ function getDownloadRedirectUrl(href: string, requestUrl: string) {
     const url = new URL(value, requestUrl);
 
     if (isLocalhostUrl(url) && url.pathname.startsWith("/uploads/")) {
-      return new URL(`${url.pathname}${url.search}${url.hash}`, requestUrl);
+      return new URL(
+        `${url.pathname}${url.search}${url.hash}`,
+        siteConfig.siteUrl
+      );
     }
 
     return url;
