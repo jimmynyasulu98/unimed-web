@@ -26,7 +26,11 @@ cp .env.example .env
 npm run db:generate
 npm run db:migrate
 npm run db:seed
+## for development
 npm run dev
+## for production
+npm run build
+#use pm2 (process manager for node applications for production)
 ```
 
 The app runs at:
