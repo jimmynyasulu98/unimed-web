@@ -101,7 +101,7 @@ function slugify(value: string) {
 }
 
 function getDownloadRedirectUrl(href: string, requestUrl: string) {
-  const fallbackUrl = new URL("/downloads", requestUrl);
+  const fallbackUrl = new URL("/downloads", siteConfig.siteUrl);
   const value = href.trim();
 
   if (!value) {
@@ -109,9 +109,13 @@ function getDownloadRedirectUrl(href: string, requestUrl: string) {
   }
 
   try {
+    if (value.startsWith("/") && !value.startsWith("//")) {
+      return new URL(value, siteConfig.siteUrl);
+    }
+
     const url = new URL(value, requestUrl);
 
-    if (isLocalhostUrl(url) && url.pathname.startsWith("/uploads/")) {
+    if (isLocalhostUrl(url) && isInternalDocumentPath(url.pathname)) {
       return new URL(
         `${url.pathname}${url.search}${url.hash}`,
         siteConfig.siteUrl
@@ -122,6 +126,10 @@ function getDownloadRedirectUrl(href: string, requestUrl: string) {
   } catch {
     return fallbackUrl;
   }
+}
+
+function isInternalDocumentPath(pathname: string) {
+  return pathname.startsWith("/uploads/") || pathname.startsWith("/documents/");
 }
 
 function isLocalhostUrl(url: URL) {
