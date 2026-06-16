@@ -28,9 +28,13 @@ export default async function Home() {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": siteConfig.fullName,
-      "alternateName": siteConfig.name,
-      "url": siteConfig.siteUrl
+      "@id": `${siteConfig.siteUrl}/#website`,
+      "name": siteConfig.name,
+      "alternateName": siteConfig.fullName,
+      "url": siteConfig.siteUrl,
+      "publisher": {
+        "@id": `${siteConfig.siteUrl}/#organization`
+      }
     },
     {
       "@context": "https://schema.org",

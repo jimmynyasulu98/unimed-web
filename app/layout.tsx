@@ -10,10 +10,14 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
+  applicationName: siteConfig.name,
   title: `${siteConfig.name} | ${siteConfig.fullName}`,
-  description: "UNIMED provides comprehensive healthcare services to staff, students, and dependents across University of Malawi member institutions including UNIMA, LUANAR, MUBAS, and KUHeS. Access medical schemes, departments, and support.",
+  description: siteConfig.description,
   keywords: ["UNIMED", "University of Malawi", "medical scheme", "healthcare", "UNIMA", "LUANAR", "MUBAS", "KUHeS", "student health", "staff benefits"],
   authors: [{ name: siteConfig.name }],
+  alternates: {
+    canonical: "/"
+  },
   icons: {
     icon: "/icon.png",
     shortcut: "/icon.png",
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `${siteConfig.name} | ${siteConfig.fullName}`,
-    description: "Comprehensive healthcare for the UNIMA community. Covering staff, students, and dependents across member universities.",
+    description: siteConfig.description,
     url: siteConfig.siteUrl,
     siteName: siteConfig.name,
     images: [
@@ -38,7 +42,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} | ${siteConfig.fullName}`,
-    description: "Comprehensive healthcare for the UNIMA community.",
+    description: siteConfig.description,
     images: [siteConfig.logoPath]
   }
 };
@@ -59,11 +63,21 @@ export default async function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Organization",
+              "@id": `${siteConfig.siteUrl}/#organization`,
               "name": siteConfig.name,
               "alternateName": siteConfig.fullName,
               "url": siteConfig.siteUrl,
               "logo": absoluteUrl(siteConfig.logoPath),
-              "description": "UNIMED provides comprehensive healthcare services to staff, students, and dependents across University of Malawi member institutions.",
+              "description": siteConfig.description,
+              "parentOrganization": {
+                "@type": "CollegeOrUniversity",
+                "name": "University of Malawi",
+                "url": "https://www.unima.ac.mw/"
+              },
+              "address": {
+                "@type": "PostalAddress",
+                ...siteConfig.address
+              },
               "contactPoint": {
                 "@type": "ContactPoint",
                 "telephone": "+265-11-624-666",
@@ -72,7 +86,8 @@ export default async function RootLayout({
               },
               "sameAs": [
                 siteConfig.socialLinks.facebook,
-                siteConfig.socialLinks.twitter
+                siteConfig.socialLinks.twitter,
+                siteConfig.socialLinks.instagram
               ]
             })
           }}
