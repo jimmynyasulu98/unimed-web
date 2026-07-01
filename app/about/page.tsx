@@ -17,7 +17,8 @@ import {
   TrendingUp,
   UserRound,
   Users,
-  UsersRound
+  UsersRound,
+  Banknote,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -78,27 +79,33 @@ const benefits = [
   {
     icon: Stethoscope,
     title: "No Drug Brand Restrictions",
-    text: "All medicines are covered as long as they provide a medical benefit."
+    text: "All drug brands are covered. Please refer to the UNIMED exclusions for details on excluded treatments."
   },
   {
     icon: Activity,
     title: "Flexibility",
-    text: "Members can access flexible benefits and options tailored to healthcare needs."
+    text: "The in-house arrangement provides a flexible environment for the scheme’s operations and ease of interaction between the scheme and its members. Special consideration is given to members with special needs."
   },
   {
     icon: ShieldCheck,
-    title: "Healthcare First",
-    text: "Your health and well-being are at the heart of everything we do."
+    title: "Commitment to Customer Service",
+    text: "The Scheme is dedicated to customer service and is accessible 24/7 using various means of communication to ensure uninterrupted service delivery to members. Please see our contacts page."
   },
   {
     icon: TrendingUp,
-    title: "Service Improvement",
-    text: "We continuously improve our services to deliver greater value."
+    title: "Commitment to Service Improvement",
+    text: "The Scheme has a comprehensive data management system that informs continuous quality improvement."
   },
   {
-    icon: Headphones,
-    title: "Customer Service",
-    text: "We are dedicated to excellent, responsive member support."
+    icon: Stethoscope,
+    title: "Your healthcare is our core responsibility",
+    text: "UNIMED solely exists to provide healthcare services to its members."
+  }
+  ,
+  {
+    icon: Banknote,
+    title: "Lower Cost of Healthcare",
+    text: "Being in-house and not-for-profit, UNIMED provides high-quality healthcare services at lower premiums."
   }
 ];
 
@@ -226,7 +233,7 @@ export default function AboutPage() {
       </section>
 
       <section className="container pb-12">
-        <h2 className="section-title">Benefits of UNIMED</h2>
+        <h2 className="section-title">Why Choose UNIMED Over Other Schemes?</h2>
         <p className="mx-auto mt-5 max-w-2xl text-center text-sm leading-6 text-muted-foreground">
           UNIMED is designed around our members. Here&apos;s what makes our
           scheme work for you.

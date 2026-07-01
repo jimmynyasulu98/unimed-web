@@ -31,17 +31,7 @@ const universities = defaultUniversities;
 const covers = defaultCovers;
 
 const announcements = [
-  {
-    title: "Suspension of MASM Clinics and notice of new Service Providers",
-    slug: "suspension-of-masm-clinics-and-notice-of-new-service-providers",
-    category: "NOTICES",
-    publishedAt: new Date("2025-06-13"),
-    excerpt:
-      "Find the attached document for your attention. UNIMED remains committed to ensuring quality healthcare services for all members.",
-    featured: true,
-    imageUrl: "",
-    documentUrl: "/uploads/documents/Covers-Benefits-Exclusions.pdf"
-  },
+ 
   {
     title: "Notice for new service providers",
     slug: "notice-for-new-service-providers",
