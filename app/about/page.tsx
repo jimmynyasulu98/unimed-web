@@ -3,10 +3,8 @@ import {
   Activity,
   ArrowRight,
   BadgeCheck,
-  BriefcaseMedical,
+  Banknote,
   CalendarCheck,
-  Group,
-  GroupIcon,
   Headphones,
   HeartHandshake,
   LockKeyhole,
@@ -17,13 +15,15 @@ import {
   TrendingUp,
   UserRound,
   Users,
-  UsersRound,
-  Banknote,
+  UsersRound
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  getAboutBenefits,
+  type AboutBenefitIcon
+} from "@/lib/about-benefits";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -44,6 +44,9 @@ export const metadata: Metadata = {
   }
 };
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const overview = [
   {
     icon: CalendarCheck,
@@ -60,7 +63,6 @@ const overview = [
 ];
 
 const leadership = [
- 
   {
     icon: UserRound,
     title: "Director",
@@ -75,39 +77,14 @@ const leadership = [
   }
 ];
 
-const benefits = [
-  {
-    icon: Stethoscope,
-    title: "No Drug Brand Restrictions",
-    text: "All drug brands are covered. Please refer to the UNIMED exclusions for details on excluded treatments."
-  },
-  {
-    icon: Activity,
-    title: "Flexibility",
-    text: "The in-house arrangement provides a flexible environment for the scheme’s operations and ease of interaction between the scheme and its members. Special consideration is given to members with special needs."
-  },
-  {
-    icon: ShieldCheck,
-    title: "Commitment to Customer Service",
-    text: "The Scheme is dedicated to customer service and is accessible 24/7 using various means of communication to ensure uninterrupted service delivery to members. Please see our contacts page."
-  },
-  {
-    icon: TrendingUp,
-    title: "Commitment to Service Improvement",
-    text: "The Scheme has a comprehensive data management system that informs continuous quality improvement."
-  },
-  {
-    icon: Stethoscope,
-    title: "Your healthcare is our core responsibility",
-    text: "UNIMED solely exists to provide healthcare services to its members."
-  }
-  ,
-  {
-    icon: Banknote,
-    title: "Lower Cost of Healthcare",
-    text: "Being in-house and not-for-profit, UNIMED provides high-quality healthcare services at lower premiums."
-  }
-];
+const benefitIcons: Record<AboutBenefitIcon, typeof Stethoscope> = {
+  Activity,
+  Banknote,
+  Headphones,
+  ShieldCheck,
+  Stethoscope,
+  TrendingUp
+};
 
 const values = [
   {
@@ -137,7 +114,9 @@ const values = [
   }
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const benefits = await getAboutBenefits();
+
   return (
     <>
       <section className="relative isolate overflow-hidden bg-brand-navy py-6 text-white md:py-8">
@@ -239,19 +218,23 @@ export default function AboutPage() {
           scheme work for you.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {benefits.map(({ icon: Icon, title, text }) => (
-            <Card className="h-full shadow-none" key={title}>
-              <CardContent className="flex h-full flex-col items-center text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-blue">
-                  <Icon className="h-8 w-8" />
-                </div>
-                <h3 className="mt-5 min-h-12 text-base font-black leading-5 text-brand-blue">
-                  {title}
-                </h3>
-                <p className="mt-3 text-sm leading-6 text-brand-ink">{text}</p>
-              </CardContent>
-            </Card>
-          ))}
+          {benefits.map(({ icon, title, text }) => {
+            const Icon = benefitIcons[icon];
+
+            return (
+              <Card className="h-full shadow-none" key={title}>
+                <CardContent className="flex h-full flex-col items-center text-center">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-brand-blue">
+                    <Icon className="h-8 w-8" />
+                  </div>
+                  <h3 className="mt-5 min-h-12 text-base font-black leading-5 text-brand-blue">
+                    {title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-6 text-brand-ink">{text}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 

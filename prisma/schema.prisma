@@ -269,6 +269,20 @@ model HomeContent {
   @@map("home_contents")
 }
 
+model AboutBenefit {
+  id        String   @id @default(uuid())
+  title     String
+  text      String
+  icon      String   @default("Stethoscope")
+  sortOrder Int      @default(0) @map("sort_order")
+  published Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([published, sortOrder])
+  @@map("about_benefits")
+}
+
 model Announcement {
   id          String               @id @default(uuid())
   title       String

@@ -69,6 +69,7 @@ type DashboardData = {
 const sidebarItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, active: true },
   { label: "Home Content", href: "/dashboard/home-content", icon: Home },
+  { label: "About Benefits", href: "/dashboard/about-benefits", icon: FileText },
   { label: "Schemes / Covers", href: "/dashboard/schemes", icon: ShieldCheck },
   { label: "Financial Years", href: "/dashboard/financial-years", icon: CalendarDays },
   { label: "Service Providers", href: "/dashboard/service-providers", icon: Stethoscope },
@@ -84,6 +85,7 @@ const sidebarItems = [
 ];
 
 const quickActions = [
+  { label: "Add About Benefit", icon: FileText, tone: "blue", href: "/dashboard/about-benefits/new" },
   { label: "Create Announcement", icon: Megaphone, tone: "blue", href: "/dashboard/announcements/new" },
   { label: "Upload Download", icon: Upload, tone: "green", href: "/dashboard/downloads/new" },
   { label: "Add Provider", icon: Stethoscope, tone: "purple", href: "/dashboard/service-providers/new" },
