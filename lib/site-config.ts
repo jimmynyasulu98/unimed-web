@@ -6,7 +6,7 @@ export const siteConfig = {
   name: "UNIMED",
   fullName: "University of Malawi Medical Scheme",
   description:
-    "UNIMED is the University of Malawi Medical Scheme, providing healthcare cover and support for eligible staff, students, dependants and member institutions in Malawi.",
+    "Comprehensive healthcare for the UNIMED community. Covering staff, students, and dependents across member universities.",
   siteUrl,
   logoPath: "/new_UnimaLogo.png",
   email: "unimed@unima.mw",
