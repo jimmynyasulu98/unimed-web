@@ -1,0 +1,57 @@
+name: ${WEBSITE_STACK:-unimed-website}
+
+x-site: &site
+  image: ${WEBSITE_IMAGE:?set WEBSITE_IMAGE to the GHCR release tag or digest}
+  init: true
+  env_file:
+    - ${WEBSITE_CONFIG_DIR:?set WEBSITE_CONFIG_DIR}/app.env
+  volumes:
+    - type: bind
+      source: ${WEBSITE_DATA_ROOT:?set WEBSITE_DATA_ROOT}/uploads
+      target: /app/uploads
+      bind: {create_host_path: false}
+
+services:
+  website-db:
+    image: postgres:${WEBSITE_PG_MAJOR:?set WEBSITE_PG_MAJOR}-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: unimed_website
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      PGDATA: /var/lib/postgresql/site-data
+    secrets: [db_admin_password, db_app_password]
+    volumes:
+      - type: bind
+        source: ${WEBSITE_DATA_ROOT:?set WEBSITE_DATA_ROOT}/postgres
+        target: /var/lib/postgresql
+        bind: {create_host_path: false}
+      - ./deploy/website/init-db.sh:/docker-entrypoint-initdb.d/10-website.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "unimed_website"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  website:
+    <<: *site
+    restart: unless-stopped
+    depends_on:
+      website-db: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${WEBSITE_TEST_PORT:-3100}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login',{redirect:'manual',signal:AbortSignal.timeout(5000)}).then(r=>process.exit(r.status>=200&&r.status<400?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 7s
+      start_period: 30s
+
+  website-task:
+    <<: *site
+    profiles: [tools]
+    command: ["npm", "run", "db:check"]
+
+secrets:
+  db_admin_password:
+    file: ${WEBSITE_CONFIG_DIR:?set WEBSITE_CONFIG_DIR}/db-admin-password
+  db_app_password:
+    file: ${WEBSITE_CONFIG_DIR:?set WEBSITE_CONFIG_DIR}/db-app-password
